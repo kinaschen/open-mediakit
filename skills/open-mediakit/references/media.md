@@ -1,0 +1,8 @@
+# Selecting tools
+
+- `image.edit` handles transforms and rectangular or transparent polygon selections. Pixel selections refer to the transformed image; `crop` and `lasso` are mutually exclusive. The same tool also controls output format, dimensions and actual byte size; a byte cap that cannot be met fails rather than pretending an estimate is a guarantee.
+- `video.trim` uses seconds and re-encodes; `video.merge` preserves caller-specified input order. `video.extract_frame` frame numbers start at one. `video.shot_split` produces clips and keyframes; `video.storyboard` creates a contact sheet without cloud analysis.
+- `audio.transcribe` uses local SenseVoice for Chinese, Cantonese, English, Japanese, and Korean. It returns TXT, SRT and timestamp JSON. Language is `auto`, `zh`, `en`, `yue`, `ja`, or `ko`. Hotwords only protect subtitle boundaries. `audio.separate` uses Demucs 4.1 in the shared Python environment and the configured model directory (default `models/demucs`); explicit preparation on the Model & Environment page can install its missing dependencies and download `htdemucs_ft`.
+- Model availability is reported in the tool schema. Download/setup is a separate operation. Read the tool's current limits rather than extrapolating from another backend.
+
+- `video.depth` generates silent relative-depth MP4 using local Video Depth Anything Small. Parameters: `input_size=392/518` (default 518), `device=cuda/cpu` (default cuda), `color_mode=grayscale/color`, `enhance_contrast` and `person_only` (both false by default). Limits: 30 seconds, 900 frames, 4K pixels, 30fps; output longest edge at most 768px. Person mode requires separately prepared segmentation weights. Processing never downloads; ask the user to explicitly prepare missing models.

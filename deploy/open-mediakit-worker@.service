@@ -1,0 +1,23 @@
+[Unit]
+Description=Open MediaKit media worker %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mediakit
+Group=mediakit
+WorkingDirectory=/opt/open-mediakit
+EnvironmentFile=/etc/open-mediakit/mediakit.env
+Environment=PYTHONUNBUFFERED=1
+Environment=XDG_CACHE_HOME=/var/lib/open-mediakit/cache
+StateDirectory=open-mediakit
+ExecStart=/opt/open-mediakit/.venv/bin/mediakit worker
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

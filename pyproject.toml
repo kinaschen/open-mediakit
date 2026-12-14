@@ -1,0 +1,63 @@
+[project]
+name = "open-mediakit"
+version = "0.2.0"
+description = "Local-first image, video and audio processing tools."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+license = "MIT"
+dependencies = ["numpy>=2,<3", "opencv-python>=4.10,<5", "pillow>=11,<13", "scenedetect>=0.6.7.1,<0.7", "jsonschema>=4.23,<5"]
+
+[project.optional-dependencies]
+local-upscale = ["torch>=2.2,<3"]
+video-depth = ["torch>=2.2,<3", "torchvision>=0.17,<1", "einops>=0.8,<1", "easydict>=1.13,<2", "tqdm>=4.66,<5"]
+subtitle-removal = ["torch>=2.2,<3"]
+image-inpaint = ["torch>=2.2,<3"]
+offline-asr = ["funasr>=1.4.14,<1.5", "modelscope>=1.20,<2", "kaldi-native-fbank>=1.22,<2", "torch>=2.2,<3"]
+server = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1"]
+service = ["redis>=5,<9"]
+mcp = ["mcp>=2,<3", "httpx>=0.28,<1"]
+
+[project.scripts]
+mediakit = "open_mediakit.cli:main"
+mediakit-shot-split = "open_mediakit.shot_split:main"
+mediakit-image-face-blur = "open_mediakit.face_blur:main"
+mediakit-image-inpaint = "open_mediakit.image_watermark:main"
+mediakit-video-face-blur = "open_mediakit.video_face_blur:main"
+mediakit-video-depth = "open_mediakit.video_depth:main"
+mediakit-setup-video-depth = "open_mediakit.video_depth_setup:main"
+mediakit-video-erase = "open_mediakit.watermark_removal:main"
+mediakit-remove-subtitles = "open_mediakit.subtitle_removal:main"
+mediakit-mute = "open_mediakit.mute_video:main"
+mediakit-separate-audio = "open_mediakit.audio_separation:main"
+mediakit-offline-asr = "open_mediakit.offline_asr:main"
+mediakit-setup-sensevoice = "open_mediakit.sensevoice_setup:main"
+mediakit-server = "open_mediakit.server:main"
+mediakit-mcp = "open_mediakit.mcp_server:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<9", "ruff>=0.12,<1", "hatchling>=1.27", "httpx>=0.28,<1"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/open_mediakit"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"licenses" = "open_mediakit/licenses"
+"THIRD_PARTY_NOTICES.md" = "open_mediakit/THIRD_PARTY_NOTICES.md"
+"skills" = "open_mediakit/skills"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/", "skills/", "browser/", "tests/", "scripts/", "docs/", "deploy/", "licenses/", "models/README.md", "README.md", "CONTRIBUTING.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "pyproject.toml", "uv.lock", "AGENTS.md", "install.sh", ".gitignore"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

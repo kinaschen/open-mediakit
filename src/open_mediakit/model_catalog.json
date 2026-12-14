@@ -1,0 +1,163 @@
+[
+  {
+    "id": "realesrgan-torch",
+    "title": "Real-ESRGAN SRVGG general x4v3",
+    "purpose": "视频逐帧超清，natural/hd；CPU、CUDA、MPS",
+    "upstream": "https://github.com/xinntao/Real-ESRGAN",
+    "code_license": "BSD-3-Clause",
+    "weights_license": "沿用上游发布说明；不由本项目 MIT 重新授权",
+    "entrypoint": "mediakit video-upscale",
+    "extra": "local-upscale",
+    "status": "implemented",
+    "artifacts": [
+      {
+        "file": "realesr-general-x4v3.pth",
+        "sha256": "8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292",
+        "size_bytes": 4885111
+      }
+    ]
+  },
+  {
+    "id": "video-depth-small",
+    "title": "Video Depth Anything Small",
+    "purpose": "视频相对深度；黑白/彩色、增强对比度；人物模式需另备分割权重",
+    "upstream": "https://github.com/DepthAnything/Video-Depth-Anything",
+    "weights_source": "https://huggingface.co/depth-anything/Video-Depth-Anything-Small",
+    "code_license": "Apache-2.0 (external upstream); MIT (our adapter)",
+    "weights_license": "Small: Apache-2.0；可选人物分割权重遵循 TorchVision 模型说明及训练数据条款",
+    "source_revision": "4f5ae23172ba60fd7bc11ef671cca678842c7072",
+    "source_archive_sha256": "c6b168840ef9c3bea586eb60cda474d01b840843cc68dee58eee36e11ab6c087",
+    "weights_revision": "256875362cff76724b920335dfb4b29dd611f66e",
+    "weights_sha256": "13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609",
+    "person_weights_sha256": "fc3c493d68e89cc31ef488c803d5d7dd2f3190fb570598faa49fef69be8e5e70",
+    "entrypoint": "mediakit video depth / mediakit-video-depth",
+    "extra": "video-depth",
+    "status": "implemented; models prepared separately",
+    "required_files": [
+      "video-depth-small/manifest.json",
+      "video-depth-small/upstream/video_depth_anything/video_depth.py",
+      "video-depth-small/video_depth_anything_vits.pth"
+    ],
+    "artifacts": []
+  },
+  {
+    "id": "sttn-lite",
+    "title": "STTN Lite",
+    "purpose": "手动框选硬字幕、文字和小 Logo 的时序修复",
+    "upstream": "https://github.com/YaoFANGUK/video-subtitle-remover",
+    "derived_from": "https://github.com/researchmm/STTN",
+    "code_license": "Apache-2.0 AND MIT",
+    "weights_license": "上游预训练 infer_model.pth；未单独声明权重 MIT 授权",
+    "entrypoint": "mediakit-remove-subtitles / mediakit-video-erase",
+    "extra": "subtitle-removal",
+    "status": "implemented",
+    "artifacts": [
+      {
+        "file": "infer_model.pth",
+        "sha256": "c8408c9dd1300bd7000ea3a81b8236db89d9c0f185837781e38283c1e464675b",
+        "size_bytes": 66271967
+      }
+    ]
+  },
+  {
+    "id": "bisenet-face-parsing",
+    "title": "BiSeNet ResNet18 face parsing",
+    "purpose": "图片人脸轮廓分割，尽量保留头发和背景；配合 YuNet 检测",
+    "upstream": "https://github.com/yakhyo/face-parsing",
+    "code_license": "MIT",
+    "weights_license": "上游称基于仅供非商业研究的 CelebAMask-HQ 训练；MIT 代码许可不覆盖权重/数据限制",
+    "entrypoint": "mediakit-image-face-blur",
+    "extra": null,
+    "status": "implemented",
+    "artifacts": [
+      {
+        "file": "face_parsing_bisenet_resnet18.onnx",
+        "sha256": "0d9bd318e46987c3bdbfacae9e2c0f461cae1c6ac6ea6d43bbe541a91727e33f",
+        "size_bytes": 53205364
+      }
+    ]
+  },
+  {
+    "id": "yunet",
+    "title": "YuNet 2023mar",
+    "purpose": "图片与视频人脸检测；图片支持侧脸与仰俯视",
+    "upstream": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet",
+    "code_license": "MIT (model directory)",
+    "weights_license": "见 OpenCV Zoo 模型目录 LICENSE",
+    "entrypoint": "mediakit-video-face-blur",
+    "extra": null,
+    "status": "implemented",
+    "artifacts": [
+      {
+        "file": "face_detection_yunet_2023mar.onnx",
+        "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "size_bytes": 232589
+      }
+    ]
+  },
+  {
+    "id": "lama",
+    "title": "LaMa big-lama TorchScript",
+    "purpose": "框选图片去水印；CPU 推理",
+    "upstream": "https://github.com/advimman/lama",
+    "distribution": "https://github.com/enesmsahin/simple-lama-inpainting/releases/tag/v0.1.0",
+    "code_license": "Apache-2.0",
+    "weights_license": "见 LaMa 和 TorchScript 发行来源说明；本项目不改变其许可",
+    "entrypoint": "mediakit-image-inpaint",
+    "extra": "image-inpaint",
+    "status": "implemented",
+    "artifacts": [
+      {
+        "file": "big-lama.pt",
+        "sha256": "7ba7aa7ac37a4d41fdbbeba3a2af7ead18058552997e3a3cd1a3b2210c9e6b4c",
+        "size_bytes": 205803670
+      }
+    ]
+  },
+  {
+    "id": "sensevoice-small",
+    "title": "SenseVoiceSmall + FSMN-VAD",
+    "purpose": "视频、音频离线语音识别；中文、粤语、英文、日文、韩文；逐词时间戳与 SRT",
+    "upstream": "https://github.com/QwenAudio/SenseVoice",
+    "weights_source": "https://www.modelscope.cn/models/iic/SenseVoiceSmall",
+    "code_license": "MIT",
+    "weights_license": "Apache-2.0，见官方 ModelScope 模型卡",
+    "required_files": [
+      "sensevoice-small/model.pt",
+      "sensevoice-small/config.yaml",
+      "sensevoice-small/am.mvn",
+      "sensevoice-small/chn_jpn_yue_eng_ko_spectok.bpe.model",
+      "fsmn-vad/model.pt",
+      "fsmn-vad/config.yaml",
+      "fsmn-vad/am.mvn"
+    ],
+    "entrypoint": "mediakit transcribe",
+    "extra": "offline-asr",
+    "status": "implemented; model prepared separately",
+    "artifacts": []
+  },
+  {
+    "id": "demucs",
+    "title": "Demucs htdemucs_ft",
+    "purpose": "分离 vocals、drums、bass、other，混合后三项得到背景音",
+    "upstream": "https://github.com/adefossez/demucs",
+    "code_license": "MIT",
+    "weights_license": "不受 MIT 代码许可覆盖；上游维护者称仅供科学用途，见 facebookresearch/demucs#327",
+    "entrypoint": "mediakit-separate-audio --repo LOCAL_DIR",
+    "extra": "公共 Python 环境安装 Demucs 4.1",
+    "status": "adapter; external dependency",
+    "artifacts": []
+  },
+  {
+    "id": "ffmpeg-opencv",
+    "title": "FFmpeg / OpenCV / PySceneDetect",
+    "purpose": "缩放、剪辑、拼接、静音、抽帧、镜头检测、故事板",
+    "upstream": "https://ffmpeg.org/legal.html",
+    "code_license": "FFmpeg LGPL/GPL 取决于构建；OpenCV Apache-2.0；PySceneDetect BSD-3-Clause",
+    "weights_license": "不适用",
+    "entrypoint": "mediakit / mediakit-shot-split",
+    "extra": null,
+    "status": "implemented; no neural model required",
+    "artifacts": []
+  }
+]
