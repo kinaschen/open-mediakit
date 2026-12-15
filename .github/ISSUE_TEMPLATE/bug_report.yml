@@ -1,0 +1,31 @@
+name: "Bug report / 故障反馈"
+description: "Report a reproducible problem. Remove secrets and private media before posting."
+body:
+  - type: textarea
+    id: field0
+    attributes:
+      label: "Environment / 运行环境"
+      description: "Version, OS, Python, GPU, driver and install method"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "Steps / 复现步骤"
+      description: "Commands or UI steps with synthetic media"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "Expected and actual results / 预期与实际结果"
+      description: "Include the error message"
+    validations:
+      required: true
+  - type: textarea
+    id: field3
+    attributes:
+      label: "Diagnostics / 诊断信息"
+      description: "Redacted mediakit doctor output"
+    validations:
+      required: false

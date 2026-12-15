@@ -50,7 +50,7 @@ packages = ["src/open_mediakit"]
 "skills" = "open_mediakit/skills"
 
 [tool.hatch.build.targets.sdist]
-include = ["src/", "skills/", "browser/", "tests/", "scripts/", "docs/", "deploy/", "licenses/", "models/README.md", "README.md", "CONTRIBUTING.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "pyproject.toml", "uv.lock", "AGENTS.md", "install.sh", ".gitignore"]
+include = ["src/", "skills/", "browser/", "tests/", "scripts/", "docs/", "deploy/", "licenses/", "models/README.md", "README.md", "README.en.md", "ROADMAP.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "pyproject.toml", "uv.lock", "AGENTS.md", "install.sh", ".gitignore"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

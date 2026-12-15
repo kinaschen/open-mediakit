@@ -116,7 +116,7 @@ SDIST_FILES = (
     "models/README.md",
     "pyproject.toml",
 )
-WEIGHT_SUFFIXES = {".pth", ".pt", ".onnx", ".bin", ".pyc", ".pyo"}
+WEIGHT_SUFFIXES = {".pth", ".pt", ".onnx", ".bin", ".th", ".pyc", ".pyo"}
 TEXT_SUFFIXES = {".py", ".md", ".toml", ".yml", ".yaml", ".json", ".html", ".js", ".css", ".txt", ".mjs"}
 # Assemble markers at runtime so this checker does not embed a local home path.
 FORBIDDEN_TEXT = ("/" + "Users" + "/", "\\" + "Users" + "\\")

@@ -1,0 +1,17 @@
+name: "Feature request / 功能建议"
+description: "Describe a workflow and its intended outcome."
+body:
+  - type: textarea
+    id: field0
+    attributes:
+      label: "Use case / 使用场景"
+      description: "What are you trying to do today?"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "Outcome / 预期效果"
+      description: "Example inputs, parameters and expected result"
+    validations:
+      required: true

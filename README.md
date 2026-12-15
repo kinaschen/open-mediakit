@@ -1,12 +1,53 @@
 # Open MediaKit
 
-在本机或自托管服务器运行的图片、视频和音频工具集。通过 **Python、CLI、HTTP API、WebUI、Agent Skill 和 MCP** 调用同一套处理能力，无需云端模型 API。
+简体中文 · [English](README.en.md)
 
-项目自身代码采用 [MIT](LICENSE)；第三方网络、模型权重和外部运行时遵循各自许可，见 [第三方说明](THIRD_PARTY_NOTICES.md) 和 [模型方案清单](docs/models.md)。
+[![Checks](https://github.com/kinaschen/open-mediakit/actions/workflows/checks.yml/badge.svg)](https://github.com/kinaschen/open-mediakit/actions/workflows/checks.yml)
+[![Release](https://img.shields.io/github/v/release/kinaschen/open-mediakit)](https://github.com/kinaschen/open-mediakit/releases/latest)
+[![Python 3.11–3.14](https://img.shields.io/badge/python-3.11–3.14-blue)](pyproject.toml)
+[![MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE)
+
+在自己的电脑或服务器上处理图片、视频和音频。用 **WebUI** 预览和调整素材，用 **Python、CLI、HTTP API** 批量处理，或让 AI Agent 通过 **MCP 和 Skill** 调用同一套工具。
+
+[快速开始](#快速开始) · [17 个工具](#已有工具) · [接入 Agent](docs/agents.md) · [硬件与常见问题](docs/faq.md) · [版本下载](https://github.com/kinaschen/open-mediakit/releases)
+
+![Open MediaKit 工作台的 17 个图片、视频和音频工具](docs/images/catalog.png)
+
+基础处理可在 CPU 上运行，无需云端 API 或模型权重。连接远程服务器时，素材会上传到该服务器。项目代码采用 [MIT](LICENSE)，模型和运行时另有[许可条款](THIRD_PARTY_NOTICES.md)。
+
+## 已有工具
+
+| 类别 | 能力 |
+| --- | --- |
+| 图片 | 等比压缩、旋转、翻转、亮度／对比度／饱和度、矩形与透明套索裁剪、格式转换、尺寸及实际字节上限 |
+| 视频 | 精确剪辑、按序合并、移除音轨、按时间或帧号抽帧、镜头切分、故事板 |
+| 本地模型 | Real-ESRGAN 超清、[视频深度提取](docs/video-depth.md)、STTN 字幕／小标志擦除、LaMa 图片去水印、图片／视频人脸模糊、SenseVoice 转写 |
+| 外部集成 | Demucs 人声分离 |
+
+统一目录目前包含 17 个处理工具。各接口的参数、可用状态和缺失依赖以 `mediakit tools` / `mediakit schema TOOL` 的实时输出为准。外部适配器不代表已完成运行环境和真实素材效果验收。
 
 ## 快速开始
 
+### 在本机试用 WebUI
+
+安装 [uv](https://docs.astral.sh/uv/) 和 Git 后运行以下命令。已解压源码的用户直接在项目根目录从第三行开始。
+
+```bash
+git clone https://github.com/kinaschen/open-mediakit.git
+cd open-mediakit
+uv sync --locked --extra server
+uv run --no-sync mediakit web
+```
+
+打开 [本地工作台](http://127.0.0.1:8000/)，选择「图片编辑」，上传图片，选择 1:1 裁剪并点击「开始处理」。在「处理结果」中下载成品。按 Ctrl+C 停止服务。
+
+### 在服务器上部署
+
 **Ubuntu 22.04+ 的新手部署**：下载源码并解压，在项目目录运行 `sudo bash install.sh`。向导会检查现有环境、选择下载源、生成令牌、注册服务并验证一次真实处理；不默认下载模型。详细步骤和国内 / 国际网络设置见 [Ubuntu 安装向导](docs/installation.md)。
+
+### 从命令行处理文件
+
+以下示例使用当前目录的 `input.png`。若已安装其他可选依赖，请保留对应的 `--extra` 并使用 `uv run --no-sync`。
 
 需要 Python 3.11–3.14。视频与音频处理使用支持 H.264 / AAC 的 FFmpeg 与 FFprobe，可在 WebUI 的「模型与环境」中安装便携版，也可复用系统已有程序。命令行用户可自行安装并加入 PATH。
 
@@ -54,17 +95,6 @@ uv run --no-sync mediakit serve --mcp
 - [变更记录](CHANGELOG.md)
 - [开发与贡献](CONTRIBUTING.md)
 
-## 已有工具
-
-| 类别 | 能力 |
-| --- | --- |
-| 图片 | 等比压缩、旋转、翻转、亮度／对比度／饱和度、矩形与透明套索裁剪、格式转换、尺寸及实际字节上限 |
-| 视频 | 精确剪辑、按序合并、移除音轨、按时间或帧号抽帧、镜头切分、故事板 |
-| 本地模型 | Real-ESRGAN 超清、[视频深度提取](docs/video-depth.md)、STTN 字幕／小标志擦除、LaMa 图片去水印、图片／视频人脸模糊、SenseVoice 转写 |
-| 外部集成 | Demucs 人声分离 |
-
-统一目录目前包含 17 个处理工具。各接口的参数、可用状态和缺失依赖以 `mediakit tools` / `mediakit schema TOOL` 的实时输出为准。外部适配器不代表已完成运行环境和真实素材效果验收。
-
 ## 本地模型
 
 基础处理不需要 PyTorch。按需安装可选依赖：
@@ -96,3 +126,5 @@ node --test browser/tests/*.test.mjs
 ```
 
 真实模型检查需显式启用，见 [贡献指南](CONTRIBUTING.md)。当前接口版本为 `0.2.0`。本地执行 `uv build` 后，用 `uv run python scripts/verify_dist.py` 检查 wheel 与 sdist。支持范围及尚未覆盖的平台场景见[自托管与运行配置](docs/deployment.md)。
+
+[参与贡献](CONTRIBUTING.md) · [路线图](ROADMAP.md) · [社区规范](CODE_OF_CONDUCT.md) · [私下报告安全问题](SECURITY.md)

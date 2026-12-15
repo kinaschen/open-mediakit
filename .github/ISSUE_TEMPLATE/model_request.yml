@@ -1,0 +1,24 @@
+name: "Model request / 模型建议"
+description: "Propose a local model for an existing or new tool."
+body:
+  - type: textarea
+    id: field0
+    attributes:
+      label: "Model / 模型来源"
+      description: "Upstream project and checkpoint links"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "Use case / 使用场景"
+      description: "Task, example inputs and hardware requirements"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "Licenses / 许可"
+      description: "Separate terms for code and weights, or mark unknown"
+    validations:
+      required: true

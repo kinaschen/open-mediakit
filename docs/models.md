@@ -6,6 +6,7 @@ Open MediaKit 将普通媒体处理与模型推理分开。基础命令不安装
 
 | 方案 | 用途 | 运行方式 | 准备内容 |
 | --- | --- | --- | --- |
+| [Video Depth Anything Small](video-depth.md) | 视频相对深度 | CUDA、CPU | 固定版本推理代码和 Small 权重，人物模式另需分割权重；`video-depth` extra |
 | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) general x4v3 | 视频增强 | PyTorch，CPU / CUDA / MPS，分块推理 | `realesr-general-x4v3.pth`；`local-upscale` extra |
 | [STTN Lite](https://github.com/YaoFANGUK/video-subtitle-remover)，派生自 [STTN](https://github.com/researchmm/STTN) | 框选字幕和小 Logo 擦除 | PyTorch，CPU / CUDA / MPS，按批次处理视频帧 | `infer_model.pth`；`subtitle-removal` extra |
 | [BiSeNet ResNet18](https://github.com/yakhyo/face-parsing) + [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) | 图片脸部轮廓模糊，尽量保留头发 | OpenCV DNN，CPU | `face_parsing_bisenet_resnet18.onnx`、`face_detection_yunet_2023mar.onnx` |
