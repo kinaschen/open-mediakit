@@ -11,6 +11,12 @@ execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=320x180
 const check = eval(`(${await readFile(new URL('./workspace.check.js', import.meta.url), 'utf8')})`)
 const browser = await chromium.launch()
 try {
+  const guide = eval(`(${await readFile(new URL('./guide.check.js', import.meta.url), 'utf8')})`)
+  const sample = await browser.newPage()
+  try {
+    const checks = await guide(sample, { baseURL: process.env.OPEN_MEDIAKIT_E2E_URL || 'http://127.0.0.1:8000' })
+    for (const result of checks) console.log(`PASS ${result}`)
+  } finally { await sample.close() }
   const context = await browser.newContext({ acceptDownloads: true })
   const page = await context.newPage()
   const errors = []

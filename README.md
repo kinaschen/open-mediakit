@@ -39,11 +39,11 @@ uv sync --locked --extra server
 uv run --no-sync mediakit web
 ```
 
-打开 [本地工作台](http://127.0.0.1:8000/)，选择「图片编辑」，上传图片，选择 1:1 裁剪并点击「开始处理」。在「处理结果」中下载成品。按 Ctrl+C 停止服务。
+打开 [本地工作台](http://127.0.0.1:8000/)，点击「试用示例图片」或进入「图片编辑」上传自己的图片，选择 1:1 裁剪并点击「开始处理」。在「处理结果」中下载成品。按 Ctrl+C 停止服务。
 
 ### 在服务器上部署
 
-**Ubuntu 22.04+ 的新手部署**：下载源码并解压，在项目目录运行 `sudo bash install.sh`。向导会检查现有环境、选择下载源、生成令牌、注册服务并验证一次真实处理；不默认下载模型。详细步骤和国内 / 国际网络设置见 [Ubuntu 安装向导](docs/installation.md)。
+**Ubuntu 22.04+ 的新手部署**：下载源码并解压，在项目目录运行 `sudo bash install.sh`。选择快速安装，按需选仅本机、局域网共享或云服务器。向导会检查现有环境、选择下载源、生成令牌、注册服务并验证一次真实处理；不默认下载模型。详细步骤和国内 / 国际网络设置见 [Ubuntu 安装向导](docs/installation.md)。
 
 ### 从命令行处理文件
 
@@ -125,6 +125,6 @@ uv run --no-sync pytest -q
 node --test browser/tests/*.test.mjs
 ```
 
-真实模型检查需显式启用，见 [贡献指南](CONTRIBUTING.md)。当前接口版本为 `0.2.0`。本地执行 `uv build` 后，用 `uv run python scripts/verify_dist.py` 检查 wheel 与 sdist。支持范围及尚未覆盖的平台场景见[自托管与运行配置](docs/deployment.md)。
+真实模型检查需显式启用，见 [贡献指南](CONTRIBUTING.md)。当前接口版本为 `0.2.1`。本地执行 `uv build` 后，用 `uv run python scripts/verify_dist.py` 检查 wheel 与 sdist。支持范围及尚未覆盖的平台场景见[自托管与运行配置](docs/deployment.md)。
 
 [参与贡献](CONTRIBUTING.md) · [路线图](ROADMAP.md) · [社区规范](CODE_OF_CONDUCT.md) · [私下报告安全问题](SECURITY.md)

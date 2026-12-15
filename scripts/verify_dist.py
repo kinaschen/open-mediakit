@@ -95,6 +95,7 @@ SDIST_FILES = (
     "browser/e2e/preparation.check.js",
     "browser/e2e/settings.check.js",
     "browser/e2e/installation.check.js",
+    "browser/e2e/guide.check.js",
     "browser/e2e/product.check.js",
     "src/open_mediakit/web/preview.js",
     "src/open_mediakit/web/storage.js",

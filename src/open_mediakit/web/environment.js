@@ -22,12 +22,116 @@ export function installationSteps(report) {
   const ready = basic.filter(tool => tool.available).length
   return [
     { title: '基础环境', detail: report.ffmpeg && report.ffprobe ? `视频引擎已就绪，${ready} 项基础工具可用。` : '先准备 FFmpeg / FFprobe，之后即可剪辑、抽帧和转换。' },
-    { title: '按需启用 AI 功能', detail: report.torch?.installed ? `已检测到 PyTorch ${report.torch.version}，已有环境优先复用。` : '基础工具无需 PyTorch；需要模型功能时再选择准备，不会默认下载全部模型。' },
+    { title: '按需启用 AI 功能', detail: report.torch?.installed ? `已检测到 PyTorch ${report.torch.version}，已有环境优先复用。` : '基础工具无需 PyTorch；可复用已有环境，需要模型功能时再选择准备，不会默认下载全部模型。' },
     { title: '下载后直接使用', detail: '模型与依赖会保存在服务器。可选自检用于提前发现加载问题，结果会保存；真实效果仍需用自己的素材确认。' },
   ]
 }
 
-export function renderEnvironment(container, report, { models, setups, configuration, usage, onPreview, onCleanup, onSave, onImport, onPrepare, onCheck, onClear, storageAvailable }) {
+const guideKey = 'open-mediakit-guide-dismissed'
+const selectedTools = new Set()
+let dismissed = false
+
+export function guideHidden() {
+  try { return dismissed || localStorage.getItem(guideKey) === '1' }
+  catch { return dismissed }
+}
+
+export function hideGuide() {
+  dismissed = true
+  try { localStorage.setItem(guideKey, '1') } catch { /* This session only. */ }
+}
+
+export function guideModels(name, models) {
+  const ids = Object.keys(modelTools).filter(id => modelTools[id] === name)
+  if (name === 'image.face_blur') ids.push('yunet')
+  if (name === 'video.erase') ids.push('sttn-lite')
+  return models.filter(model => ids.includes(model.id))
+}
+
+function action(label, handler, style = 'secondary') {
+  const button = el('button', style, label)
+  button.type = 'button'
+  button.onclick = handler
+  return button
+}
+
+function installationGuide(report, models, setups, settings, onPrepare, onExample, expanded) {
+  const section = el('section', 'installation-guide')
+  const header = el('div', 'guide-row')
+  const body = el('div')
+  body.id = 'guide-body'
+  const toggle = action('', () => {
+    if (!body.hidden) hideGuide()
+    show(body.hidden)
+  }, 'quiet')
+  toggle.setAttribute('aria-controls', body.id)
+  function show(open) {
+    body.hidden = !open
+    toggle.textContent = open ? '收起引导' : '展开引导'
+    toggle.setAttribute('aria-expanded', String(open))
+  }
+  show(expanded)
+  header.append(el('h2', '', '首次使用向导'), toggle)
+  section.append(header, el('p', 'installation-location', '当前服务 · ' + location.origin + '　素材将发送到此设备处理。'), body)
+  const steps = el('ol', 'installation-steps')
+  for (const step of installationSteps(report)) {
+    const row = el('li')
+    row.append(el('strong', '', step.title), el('p', '', step.detail))
+    steps.append(row)
+  }
+  const controls = el('div', 'guide-row')
+  controls.append(action('试用示例图片', onExample, 'primary'), action('配置国内 / 国际下载源', () => {
+    settings.open = true
+    const network = settings.querySelector('[name="OPEN_MEDIAKIT_NETWORK"]')
+    network?.focus({ preventScroll: true })
+    ;(network || settings).scrollIntoView({ block: 'center' })
+  }))
+  body.append(steps, controls, el('h3', '', '选择需要的功能'), el('p', 'guide-note',
+    '可多选。勾选只生成清单，每项需在准备面板中确认。文件大小仅含已知权重，不含运行环境。'))
+  const choices = el('div', 'guide-choices')
+  const list = el('div', 'guide-list')
+  const tools = report.tools.filter(tool => !tool.basic || !tool.available)
+  function redraw() {
+    list.replaceChildren()
+    for (const tool of tools.filter(t => selectedTools.has(t.name))) {
+      const item = el('div', 'guide-item')
+      const row = el('div', 'guide-row')
+      const job = setups[tool.name]
+      const active = ['running', 'cancelling'].includes(job?.status)
+      const ready = tool.available && tool.readiness?.state !== 'failed'
+      row.append(el('strong', '', tool.title), action(active ? '查看进度' : ready ? '打开工具' : '核对准备项',
+        () => active || !ready ? onPrepare(tool.name) : location.assign('/' + tool.name)))
+      item.append(row)
+      if (!ready) item.append(el('p', '', tool.steps?.join(' · ') || tool.readiness?.message || '请在面板中检查环境'))
+      for (const model of guideModels(tool.name, models)) {
+        const files = (model.artifacts || []).filter(file => !file.present)
+        const bytes = files.reduce((n, file) => n + (file.size_bytes || 0), 0)
+        const weight = bytes ? ' · 待下载约 ' + size(bytes) : model.artifacts?.length ? ' · 已有本地文件' : ' · 大小以准备时为准'
+        item.append(el('p', '', model.title + weight + ' · ' + model.purpose))
+        if (model.weights_license) item.append(el('p', '', '权重许可 · ' + model.weights_license))
+      }
+      list.append(item)
+    }
+  }
+  for (const tool of tools) {
+    const option = el('label')
+    const check = el('input')
+    check.type = 'checkbox'
+    check.checked = selectedTools.has(tool.name)
+    check.onchange = () => {
+      if (check.checked) selectedTools.add(tool.name)
+      else selectedTools.delete(tool.name)
+      redraw()
+    }
+    option.append(check, el('span', '', tool.title), el('small', '', tool.readiness?.state === 'failed' ? '需检查' : tool.available ? '可用' : '待准备'))
+    choices.append(option)
+  }
+  redraw()
+  body.append(choices, list)
+  return section
+}
+
+export function renderEnvironment(container, report, { models, setups, onExample, configuration, usage, onPreview, onCleanup, onSave, onImport, onPrepare, onCheck, onClear, storageAvailable }) {
   const settingsOpen = container.querySelector('#environment-settings')?.open
   const previousForm = container.querySelector('.environment-settings-form')
   const focused = previousForm?.contains(document.activeElement) ? document.activeElement.name : null
@@ -119,6 +223,8 @@ export function renderEnvironment(container, report, { models, setups, configura
   const storage = container.querySelector('#server-storage') || renderStorage(usage, { onPreview, onCleanup })
   container.replaceChildren(
     environment,
+    installationGuide(report, models, setups, settings, onPrepare, onExample,
+      container.querySelector('#guide-body') ? !container.querySelector('#guide-body').hidden : !guideHidden()),
     el('h2', 'section-title', '模型与依赖'),
     grid,
     settings,

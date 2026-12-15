@@ -7,7 +7,7 @@ import { $, el, size, formatClock } from './dom.js'
 import { DraftStore, captureValues } from './drafts.js'
 import { statuses, renderTasks } from './tasks.js'
 import { createResultView } from './results.js'
-import { renderEnvironment } from './environment.js?v=ubuntu-install-v1'
+import { renderEnvironment, guideHidden, hideGuide } from './environment.js?v=guide-v2'
 import { createPreparationPanel, preparationState } from './setup.js?v=ubuntu-install-v1'
 import { IMAGE_COMPRESSION_SCALES, imageCompressionEstimate, imageFileSizeText } from './estimate.js'
 
@@ -319,12 +319,64 @@ function card(tool) {
   article.append(link, body, heartButton(tool.name))
   return article
 }
+async function tryExample() {
+  const view = state.view
+  const canvas = el('canvas')
+  canvas.width = 960
+  canvas.height = 640
+  const context = canvas.getContext('2d')
+  const sky = context.createLinearGradient(0, 0, 0, 540)
+  sky.addColorStop(0, '#5264aa')
+  sky.addColorStop(.55, '#ff927c')
+  sky.addColorStop(1, '#ffe3ab')
+  context.fillStyle = sky
+  context.fillRect(0, 0, 960, 640)
+  context.fillStyle = '#fff1be'
+  context.beginPath()
+  context.arc(560, 235, 105, 0, Math.PI * 2)
+  context.fill()
+  const colors = ['#bd647b', '#804f79', '#463e70', '#242950', '#111937']
+  colors.forEach((color, layer) => {
+    context.fillStyle = color
+    context.beginPath()
+    context.moveTo(0, 640)
+    for (let x = 0; x <= 960; x++) {
+      context.lineTo(x, 290 + layer * 62 + 56 * Math.sin(x / 156 + layer * 1.4) + 21 * Math.cos(x / 57 + layer) + 6 * Math.cos(x / 15))
+    }
+    context.lineTo(960, 640)
+    context.fill()
+  })
+  const blob = await new Promise(resolve => canvas.toBlob(resolve))
+  if (view !== state.view || !blob) return
+  const draft = drafts.get('image.edit')
+  if (draft && !window.confirm('使用示例将替换当前图片编辑草稿。继续吗？')) return
+  const editor = state.tools.find(tool => tool.name === 'image.edit')
+  if (!editor) return
+  history.pushState(null, '', '/image.edit')
+  ++generation
+  showTool(editor, false, { files: { image: [new File([blob], 'Sunset.png', { type: 'image/png' })] } })
+  notice('试试 1:1 裁剪，再点击「开始处理」。提交前，示例只保存在浏览器中。')
+}
+
 function renderHome() {
   const home = $('home')
   home.replaceChildren()
   const intro = el('div', 'home-heading')
   intro.append(el('h1', '', '媒体工作台'), el('p', '', '选择工具处理图片、视频和音频。每个工具的工作状态会自动保留。'))
   home.append(intro)
+  if (!guideHidden() && !query()) {
+    const welcome = el('section', 'guide-welcome guide-row')
+    const copy = el('div')
+    copy.append(el('strong', '', '第一次使用？'), el('p', '', '试用示例图片，或检查环境并选择需要的模型。'))
+    const example = el('button', 'primary', '试用示例图片')
+    example.onclick = tryExample
+    const guide = el('button', 'secondary', '首次使用向导')
+    guide.onclick = () => openPath('status')
+    const skip = el('button', 'quiet', '跳过')
+    skip.onclick = () => { hideGuide(); welcome.remove() }
+    welcome.append(copy, example, guide, skip)
+    home.append(welcome)
+  }
   const text = query()
   const visible = state.tools.filter(matches)
   if (!visible.length) {
@@ -383,7 +435,7 @@ function showHome() {
 }
 function fillStatus(report) {
   renderEnvironment($('status-body'), report, {
-    models: state.models || [], setups: state.setups, onPrepare: openPreparation,
+    models: state.models || [], setups: state.setups, onPrepare: openPreparation, onExample: tryExample,
     onCheck: checkModel, onClear: clearWorkspace, storageAvailable: !drafts.failed,
     configuration: state.configuration, onSave: saveEnvironment, onImport: importModel,
     usage: state.storageUsage, onPreview: previewCleanup, onCleanup: cleanupStorage,
@@ -436,9 +488,8 @@ function showAvailability(tool) {
   $('prepare').textContent = summary.action
   fitWorkbench()
 }
-function showTool(tool, restoreResult = true) {
+function showTool(tool, restoreResult = true, draft = drafts.get(tool.name)) {
   revokePreviews()
-  const draft = drafts.get(tool.name)
   state.restoring = draft
   state.view = 'tool'
   state.tool = tool

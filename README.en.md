@@ -22,7 +22,7 @@ uv sync --locked --extra server
 uv run --no-sync mediakit web
 ```
 
-Open [the workspace](http://127.0.0.1:8000/). The UI is in Chinese. Select **图片编辑** (image editor), choose an image, select **1:1** and click **开始处理** (run). Download the square crop from **处理结果** (results). Stop the server with Ctrl+C.
+Open [the workspace](http://127.0.0.1:8000/). The UI is in Chinese. Select **试用示例图片** to generate an example in your browser, or open **图片编辑** (image editor) and choose your own file. Then select **1:1** and click **开始处理** (run). Download the square crop from **处理结果** (results). Stop the server with Ctrl+C.
 
 For a CLI-only install, run `uv sync --locked` in the repository. Try these commands with your own input file.
 
@@ -34,6 +34,8 @@ uv run --no-sync mediakit image edit --image input.png --format webp --max-width
 ```
 
 The CLI writes each result to a new directory under `output/`. The byte limit is checked against the encoded file. An impossible limit returns an error.
+
+On Ubuntu 22.04+, run `sudo bash install.sh` from an extracted source release. Choose quick setup, then local-only, LAN or cloud access. For a local-only install with defaults use `sudo bash install.sh --action quick --access local --yes`. Check the plan first with `--plan`. Use the new source directory for `--action upgrade`. Service removal (`--action uninstall`) preserves data and models. See the [maintenance instructions](docs/installation.md).
 
 ## What runs where
 

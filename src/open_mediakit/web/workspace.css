@@ -24,7 +24,7 @@ body { padding-bottom: 0; }
 .environment-link .status-dot { position: static; flex: none; }
 .installation-guide { padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin: 12px 0 16px; }
 .installation-guide h2 { font-size: 16px; }
-.installation-location { margin-top: 8px; overflow-wrap: anywhere; color: var(--muted); font-size: 12px; }
+.guide-note, .installation-location { margin-top: 8px; overflow-wrap: anywhere; color: var(--muted); font-size: 12px; }
 .installation-steps { display: grid; gap: 14px; padding: 16px 0 16px 22px; font-size: 12px; }
 .installation-steps p, .network-source-note { color: var(--muted); font-size: 12px; line-height: 1.7; margin-top: 4px; }
 .tool-header { margin-top: 18px; padding: 0; }
@@ -216,3 +216,14 @@ button:disabled { cursor: not-allowed; }
 .storage-dialog p { font-size: 12px; line-height: 1.8; margin: 12px 0; }
 .storage-warning { color: var(--muted); }
 .storage-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
+.guide-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.guide-row > :first-child:not(button) { margin-right: auto; }
+.guide-welcome { padding: 16px; margin: 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.guide-welcome p, .guide-item p { margin: 5px 0 0; font-size: 13px; line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; }
+.installation-guide h3 { margin: 20px 0 0; font-size: 14px; }
+.guide-choices { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 8px; }
+.guide-choices label { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); padding: 10px; border-radius: 7px; cursor: pointer; font-size: 13px; }
+.guide-choices input { width: 16px; height: 16px; margin: 0; }
+.guide-choices small { margin-left: auto; color: var(--muted); }
+.guide-item { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; font-size: 14px; }
