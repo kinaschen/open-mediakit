@@ -33,7 +33,7 @@ export function modelImportButton(model, artifact, onImport) {
 export function renderSettings(configuration, onSave) {
   const section = el('details', 'environment-settings')
   section.id = 'environment-settings'
-  section.append(el('summary', '', '环境设置 · 复用已有环境与更改存储位置'))
+  section.append(el('summary', '', '环境设置 · 下载源与本地路径'))
   section.append(el('p', '', '默认自动管理。路径均指服务所在设备；留空恢复自动选择。修改目录不会搬移已有文件，可随时改回原路径。'))
   const form = el('form', 'environment-settings-form')
   form.oninput = () => { form.dataset.dirty = 'true' }

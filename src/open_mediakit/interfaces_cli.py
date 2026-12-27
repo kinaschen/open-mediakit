@@ -89,19 +89,16 @@ def torch_status():
 
 
 def doctor():
-    from .prepare import classify
     from .registry import TOOLS
 
     tools = []
     for tool in TOOLS:
-        status = tool.availability()
-        setup = classify(status["missing"])
+        status = tool.schema()
+        setup = status["setup"]
         tools.append({
             "name": tool.name,
             "title": tool.title,
-            "available": status["available"],
-            "missing": status["missing"],
-            "readiness": tool.readiness(status["available"]),
+            **{key: status[key] for key in ("available", "missing", "readiness", "unsupported_reason") if key in status},
             "basic": not tool.extra and not tool.models and not tool.external,
             "downloadable": bool(setup["automatic"]),
             "manual": [step["label"] for step in setup["manual"]],
@@ -137,6 +134,8 @@ def _binary_line(name, path):
 def _tool_lines(tool):
     if tool["available"]:
         return [f"  {tool['title']}  已就绪"]
+    if tool.get("unsupported_reason"):
+        return [f"  {tool['title']}  不可用：{tool['unsupported_reason']}"]
     steps = tool.get("steps") or []
     if len(steps) <= 1:
         return [f"  {tool['title']}  {steps[0] if steps else '未准备'}"]

@@ -104,6 +104,7 @@ async (page, options = {}) => {
     await page.route('**/api/v1/storage/preview', route => route.fulfill({ json: { id: 'fixture-plan', jobs: 2, unused_files: 3, bytes: 1024**2, cache: false, protected_jobs: 4 } }))
     await page.route('**/api/v1/storage/cleanup', route => { cleanups++; return route.fulfill({ json: { jobs: 2, unused_files: 3, bytes: 1024**2 } }) })
     await page.locator('#status-link').click()
+    await page.getByRole('tab', { name: '存储管理' }).click()
     await page.getByRole('button', { name: '预览清理范围', exact: true }).click()
     await page.locator('.storage-dialog').waitFor()
     assert(cleanups === 0, 'Preview deleted server files')

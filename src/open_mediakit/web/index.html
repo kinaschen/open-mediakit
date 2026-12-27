@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="light">
   <title>Open MediaKit</title>
   <link rel="stylesheet" href="/ui/style.css">
-  <link rel="stylesheet" href="/ui/workspace.css?v=guide-v2">
-  <link rel="stylesheet" href="/ui/setup.css">
+  <link rel="stylesheet" href="/ui/workspace.css?v=tabs-v2">
+  <link rel="stylesheet" href="/ui/setup.css?v=tabs-v2">
 </head>
 <body>
   <div id="shell" class="shell">
@@ -22,7 +22,12 @@
         </span>
       </a>
       <nav id="menu" class="menu" aria-label="工具分类"></nav>
-      <footer class="sider-foot">Open MediaKit <span id="version"></span></footer>
+      <footer class="sider-foot">
+        <button id="open-about" type="button" aria-haspopup="dialog" aria-controls="about">
+          <span>Open MediaKit <span id="version"></span></span>
+          <span aria-hidden="true">›</span>
+        </button>
+      </footer>
     </aside>
     <button id="overlay" class="overlay" type="button" aria-label="关闭菜单" hidden></button>
     <div class="main">
@@ -141,10 +146,6 @@
       <div id="status" class="workspace" hidden>
         <div class="tool-header">
           <h1>模型与环境</h1>
-          <div class="separator"></div>
-          <p>查看设备、依赖和本地模型，按需准备并校验文件。</p>
-        </div>
-        <div class="history-head">
           <button id="status-refresh" class="quiet" type="button">刷新</button>
         </div>
         <div id="status-body" class="status-body"></div>
@@ -187,6 +188,89 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="/ui/app.js?v=guide-v2"></script>
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog">
+      <h2 id="about-title">关于 Open MediaKit</h2>
+      <button class="icon-button" aria-label="关闭关于窗口">✕</button>
+    </form>
+    <div class="credits-body">
+      <p class="about-intro">Open MediaKit 是一款开源的图片、视频和音频处理工具。你可以在本地压缩图片、剪辑视频、提取音频，也可以按需安装模型，进行画质增强、语音转写和人声分离。</p>
+      <a href="https://github.com/kinaschen/open-mediakit" target="_blank" rel="noopener noreferrer">在 GitHub 上查看项目 ↗</a>
+      <h3>开源致谢</h3>
+      <p>感谢以下开源项目的作者、维护者和社区贡献者。点击项目名称可访问上游项目。</p>
+      <p>版本列显示依赖范围或模型型号。协议列主要列出代码许可，模型权重和训练数据另有条款。Demucs 预训练权重仅供科学用途，BiSeNet 使用的 CelebAMask-HQ 数据集仅供非商业研究。详见<a href="https://github.com/kinaschen/open-mediakit/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">第三方软件与模型声明 ↗</a>。</p>
+      <table aria-label="主要开源组件">
+        <thead><tr><th>名称</th><th>版本</th><th>作用</th><th>开源协议</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="https://ffmpeg.org/" target="_blank" rel="noopener noreferrer">FFmpeg</a></th>
+            <td>随安装环境</td><td>音视频编解码与合成</td>
+            <td><a href="https://ffmpeg.org/legal.html" target="_blank" rel="noopener noreferrer">LGPL / GPL ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/Breakthrough/PySceneDetect" target="_blank" rel="noopener noreferrer">PySceneDetect</a></th>
+            <td>≥0.6.7.1, &lt;0.7</td><td>镜头切分</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/THIRD_PARTY_NOTICES.md#other-runtime-and-preparation-projects" target="_blank" rel="noopener noreferrer">BSD-3-Clause ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/opencv/opencv" target="_blank" rel="noopener noreferrer">OpenCV</a></th>
+            <td>≥4.10, &lt;5</td><td>图像处理与人脸检测</td>
+            <td><a href="https://opencv.org/license/" target="_blank" rel="noopener noreferrer">Apache-2.0 ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/numpy/numpy" target="_blank" rel="noopener noreferrer">NumPy</a></th>
+            <td>2.x</td><td>图像数组运算</td>
+            <td><a href="https://numpy.org/doc/stable/license.html" target="_blank" rel="noopener noreferrer">BSD-3-Clause ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/xinntao/Real-ESRGAN" target="_blank" rel="noopener noreferrer">Real-ESRGAN</a></th>
+            <td>general-x4v3</td><td>图片与视频超分辨率</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/src/open_mediakit/realesrgan_lite/LICENSE" target="_blank" rel="noopener noreferrer">BSD-3-Clause ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/DepthAnything/Video-Depth-Anything" target="_blank" rel="noopener noreferrer">Video Depth Anything</a></th>
+            <td>Small</td><td>视频相对深度估计</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/THIRD_PARTY_NOTICES.md#adapted-code-and-model-assets" target="_blank" rel="noopener noreferrer">Apache-2.0 ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/researchmm/STTN" target="_blank" rel="noopener noreferrer">STTN</a></th>
+            <td>Lite</td><td>视频字幕擦除</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/licenses/STTN-MIT.txt" target="_blank" rel="noopener noreferrer">MIT ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/YaoFANGUK/video-subtitle-remover" target="_blank" rel="noopener noreferrer">video-subtitle-remover</a></th>
+            <td>STTN 推理代码</td><td>字幕擦除网络适配</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/licenses/STTN-Apache-2.0.txt" target="_blank" rel="noopener noreferrer">Apache-2.0 ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/advimman/lama" target="_blank" rel="noopener noreferrer">LaMa</a></th>
+            <td>Big-LaMa</td><td>图片修复</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/licenses/lama_LICENSE.txt" target="_blank" rel="noopener noreferrer">Apache-2.0 ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet" target="_blank" rel="noopener noreferrer">YuNet</a></th>
+            <td>2023mar</td><td>人脸定位</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/licenses/YuNet-MIT.txt" target="_blank" rel="noopener noreferrer">MIT ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/yakhyo/face-parsing" target="_blank" rel="noopener noreferrer">BiSeNet</a></th>
+            <td>face-parsing</td><td>人脸区域分割</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/licenses/face_parsing_LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/QwenAudio/SenseVoice" target="_blank" rel="noopener noreferrer">SenseVoice</a></th>
+            <td>Small</td><td>语音转写</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/THIRD_PARTY_NOTICES.md#adapted-code-and-model-assets" target="_blank" rel="noopener noreferrer">MIT ↗</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/facebookresearch/demucs" target="_blank" rel="noopener noreferrer">Demucs</a></th>
+            <td>htdemucs_ft</td><td>人声与伴奏分离</td>
+            <td><a href="https://github.com/kinaschen/open-mediakit/blob/main/THIRD_PARTY_NOTICES.md#adapted-code-and-model-assets" target="_blank" rel="noopener noreferrer">MIT ↗</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </dialog>
+  <script type="module" src="/ui/app.js?v=tabs-v2"></script>
 </body>
 </html>

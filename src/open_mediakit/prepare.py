@@ -241,7 +241,10 @@ class SetupService:
         from .registry import get_tool
 
         tool = get_tool(name)
-        plan = classify(tool.availability()["missing"])
+        status = tool.availability()
+        if status.get("unsupported_reason"):
+            raise ValueError(status["unsupported_reason"])
+        plan = classify(status["missing"])
         actions = [{"kind": "selfcheck", "tool": name, "lane": "env", "label": "校验文件并运行本地自检"}] if check else plan["automatic"]
         if not actions:
             if not plan["manual"]:

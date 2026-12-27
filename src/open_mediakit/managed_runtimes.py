@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import importlib
+from functools import lru_cache
+import platform
 from importlib.metadata import requires
 import json
 import os
@@ -48,6 +50,36 @@ def inference_python() -> str:
     return str(Path(configuration.get("OPEN_MEDIAKIT_PYTHON") or sys.executable).expanduser())
 
 
+@lru_cache(maxsize=8)
+def _external_platform(python):
+    script = "import platform; print(platform.system(), platform.machine())"
+    result = subprocess.run([python, "-c", script], capture_output=True, text=True, timeout=5, check=True)
+    system, machine = result.stdout.strip().split()
+    return system, machine
+
+
+def unsupported_runtime(missing):
+    """Only block missing runtimes. Custom builds already present take precedence."""
+    demucs = "prepare demucs runtime" in missing
+    if not demucs and "install package: torch" not in missing:
+        return None
+    python = inference_python()
+    try:
+        system, machine = ((platform.system(), platform.machine()) if python == sys.executable
+                           else _external_platform(python))
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None  # An unreachable interpreter is a configuration issue.
+    arch = machine.lower()
+    if system == "Darwin" and arch == "x86_64":
+        if demucs:
+            return "Intel Mac 上 Demucs 4.1 要求 NumPy < 2，与本项目的 NumPy ≥ 2 冲突。"
+        return "Intel Mac 没有与本项目 NumPy 2 兼容的官方 PyTorch 安装包。"
+    if system == "Linux" and arch in {"armv6l", "armv7l", "i386", "i686", "riscv64", "ppc64le", "s390x"}:
+        component = "Demucs 的 sphn 依赖" if demucs else "PyTorch"
+        return f"Linux {machine} 缺少{component}的官方预编译包，请切换到已配置依赖的推理环境。"
+    return None
+
+
 def _installed_packages(python):
     script = ("import importlib.metadata as m,json; result={}; "
               "names=('torch','torchaudio','torchvision','fastapi','mcp','redis','funasr');\n"
@@ -66,6 +98,7 @@ def _installed_packages(python):
 
 def _environment_changed(python):
     _probes.clear()
+    _external_platform.cache_clear()
     config = configuration.settings_path()
     if config:
         config.parent.mkdir(parents=True, exist_ok=True)

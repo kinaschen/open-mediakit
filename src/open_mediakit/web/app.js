@@ -7,9 +7,14 @@ import { $, el, size, formatClock } from './dom.js'
 import { DraftStore, captureValues } from './drafts.js'
 import { statuses, renderTasks } from './tasks.js'
 import { createResultView } from './results.js'
-import { renderEnvironment, guideHidden, hideGuide } from './environment.js?v=guide-v2'
-import { createPreparationPanel, preparationState } from './setup.js?v=ubuntu-install-v1'
+import { renderEnvironment, guideHidden, hideGuide } from './environment.js?v=tabs-v2'
+import { createPreparationPanel, preparationState } from './setup.js?v=platform-v1'
 import { IMAGE_COMPRESSION_SCALES, imageCompressionEstimate, imageFileSizeText } from './estimate.js'
+
+$('open-about').onclick = () => {
+  $('about').showModal()
+  $('about').querySelector('.credits-body').scrollTop = 0
+}
 
 const state = {
   tools: [],
@@ -129,10 +134,9 @@ async function configureEnvironment() {
   saveWorkingDraft()
   ++generation
   clearTimeout(poll)
-  history.pushState(null, '', '/status')
+  history.pushState(null, '', '/status?tab=settings')
   await showStatus()
   const settings = $('environment-settings')
-  settings.open = true
   settings.scrollIntoView({ block: 'start', behavior: 'smooth' })
   settings.querySelector('input')?.focus({ preventScroll: true })
 }
@@ -258,7 +262,10 @@ function renderMenu() {
     for (const tool of tools) {
       const link = document.createElement('a')
       link.className = `menu-tool${state.tool?.name === tool.name && ! $('workspace').hidden ? ' active' : ''}`
-      link.href = `/${tool.name}`
+      if (tool.unsupported_reason) {
+        link.setAttribute('aria-disabled', 'true')
+        link.title = tool.unsupported_reason
+      } else link.href = `/${tool.name}`
       const title = document.createElement('span')
       title.className = 'menu-name'
       title.textContent = tool.title
@@ -269,6 +276,7 @@ function renderMenu() {
   }
 }
 function downloadTag(tool) {
+  if (tool.unsupported_reason) return el('span', 'menu-tag', '不可用')
   const status = preparationState(tool, state.setups[tool.name])
   const tag = el('span', `menu-tag${status.kind === 'running' ? ' is-running' : ''}`)
   tag.title = status.title
@@ -303,7 +311,11 @@ function card(tool) {
   article.className = 'tool-card'
   const link = document.createElement('a')
   link.className = 'card-hit'
-  link.href = `/${tool.name}`
+  if (tool.unsupported_reason) {
+    article.classList.add('is-unsupported')
+    link.title = tool.unsupported_reason
+    link.setAttribute('aria-disabled', 'true')
+  } else link.href = `/${tool.name}`
   link.setAttribute('aria-label', tool.title)
   const body = document.createElement('div')
   body.className = 'card-body'
@@ -315,7 +327,7 @@ function card(tool) {
   const copy = document.createElement('p')
   copy.textContent = tool.description
   body.append(top, title, copy)
-  if (!tool.available) { const need = document.createElement('div'); need.className = 'need'; need.textContent = tool.setup?.automatic?.length ? '首次使用需准备' : '需导入模型'; body.append(need) }
+  if (!tool.available) { const need = document.createElement('div'); need.className = 'need'; need.textContent = tool.unsupported_reason ? '当前平台不可用' : tool.setup?.automatic?.length ? '首次使用需准备' : '需导入模型'; body.append(need) }
   article.append(link, body, heartButton(tool.name))
   return article
 }
@@ -371,7 +383,7 @@ function renderHome() {
     const example = el('button', 'primary', '试用示例图片')
     example.onclick = tryExample
     const guide = el('button', 'secondary', '首次使用向导')
-    guide.onclick = () => openPath('status')
+    guide.onclick = () => openPath('status?tab=guide')
     const skip = el('button', 'quiet', '跳过')
     skip.onclick = () => { hideGuide(); welcome.remove() }
     welcome.append(copy, example, guide, skip)
@@ -485,6 +497,7 @@ function showAvailability(tool) {
   $('availability-title').textContent = summary.title
   $('availability-detail').textContent = summary.detail
   $('availability-icon').textContent = summary.kind === 'running' ? '' : summary.kind === 'failed' ? '!' : summary.kind === 'pending' ? '↓' : 'i'
+  $('prepare').hidden = Boolean(tool.unsupported_reason)
   $('prepare').textContent = summary.action
   fitWorkbench()
 }
@@ -524,7 +537,7 @@ function currentName() {
 }
 function openPath(name) {
   const next = toolUrl(name)
-  if (location.pathname !== next || location.hash) history.pushState(null, '', next)
+  if (location.pathname + location.search !== next || location.hash) history.pushState(null, '', next)
   if (window.innerWidth <= 860) setMenu(true)
   route()
 }
@@ -2107,7 +2120,7 @@ async function follow(jobId, version = ++generation, selectResult = true) {
       saveWorkingDraft()
       showTool(tool, false)
       const next = `/${tool.name}`
-      if (location.pathname !== next || location.hash) history.pushState(null, '', next)
+      if (location.pathname + location.search !== next || location.hash) history.pushState(null, '', next)
     }
     await showJob(job, version, selectResult)
     await refreshHistory()
@@ -2116,7 +2129,7 @@ async function follow(jobId, version = ++generation, selectResult = true) {
 }
 function renderPalette() {
   const palette = $('palette')
-  const tools = state.tools.filter(matches).slice(0, 8)
+  const tools = state.tools.filter(tool => !tool.unsupported_reason && matches(tool)).slice(0, 8)
   palette.replaceChildren()
   if (!query() || document.activeElement !== $('search') || !tools.length) { palette.hidden = true; return }
   tools.forEach((tool, index) => {
@@ -2209,7 +2222,7 @@ function updatePreparationViews() {
   }
   if (state.view === 'status' && state.statusReport) fillStatus(state.statusReport)
   preparation.update()
-  const key = state.tools.map(tool => `${tool.name}:${tool.available}:${state.setups[tool.name]?.status || ''}`).join('|')
+  const key = state.tools.map(tool => `${tool.name}:${tool.available}:${tool.unsupported_reason || ""}:${state.setups[tool.name]?.status || ''}`).join('|')
   if (key !== preparationMenuKey) {
     preparationMenuKey = key
     renderMenu()
@@ -2230,7 +2243,7 @@ async function refreshPreparation() {
   updatePreparationViews()
 }
 function openPreparation(name = state.tool?.name) {
-  if (name) preparation.open(name)
+  if (name && !state.tools.find(tool => tool.name === name)?.unsupported_reason) preparation.open(name)
 }
 function ensureSetupWatch(job) {
   if (setupWatches.has(job.id)) return
@@ -2365,7 +2378,7 @@ $('search').oninput = () => { state.palette = 0; renderMenu(); if (state.view ==
 $('search').onfocus = () => renderPalette()
 $('search').onblur = () => { $('palette').hidden = true }
 $('search').onkeydown = event => {
-  const tools = state.tools.filter(matches)
+  const tools = state.tools.filter(tool => !tool.unsupported_reason && matches(tool))
   if (event.key === 'ArrowDown') { event.preventDefault(); state.palette = Math.min(state.palette + 1, Math.min(tools.length, 8) - 1); renderPalette() }
   else if (event.key === 'ArrowUp') { event.preventDefault(); state.palette = Math.max(state.palette - 1, 0); renderPalette() }
   else if (event.key === 'Enter' && query() && tools.length) { event.preventDefault(); openPath(tools[Math.min(state.palette, tools.length - 1)].name); $('search').blur() }
@@ -2385,6 +2398,7 @@ document.addEventListener('click', event => {
   openPath(name)
 })
 window.addEventListener('popstate', () => { if (window.innerWidth <= 860) setMenu(true); route() })
+window.matchMedia('(max-width: 860px)').addEventListener('change', event => setMenu(event.matches))
 window.addEventListener('resize', () => { $('overlay').hidden = window.innerWidth > 860 || $('shell').classList.contains('menu-collapsed'); fitWorkbench() })
 window.addEventListener('pagehide', () => { saveWorkingDraft(); releaseUrls(); revokePreviews() })
 

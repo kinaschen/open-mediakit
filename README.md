@@ -116,6 +116,10 @@ SenseVoice 使用 `offline-asr` extra，并会安装 FunASR 和 PyTorch。权重
 - HTTP 和 MCP 处理返回异步任务 ID，`succeeded` 才表示完成。等待超时不等于任务失败，不应自动重复提交。
 - 模型修复不保证恢复真实细节，人脸检测可能漏检。自托管服务采用单工作空间、共享令牌，不提供多租户隔离。默认本地队列串行执行；可选 Redis 服务模式支持同机独立 worker 并发。
 
+## 开源致谢
+
+感谢 [FFmpeg](https://ffmpeg.org/)、[PySceneDetect](https://github.com/Breakthrough/PySceneDetect)、[OpenCV](https://github.com/opencv/opencv) 和各模型项目的贡献者。点击 WebUI 侧栏底部的「Open MediaKit」，可查看产品介绍和主要组件的用途、版本和协议。模型权重及训练数据的使用条件见[第三方软件与模型声明](THIRD_PARTY_NOTICES.md)。
+
 ## 开发
 
 ```bash
@@ -125,6 +129,6 @@ uv run --no-sync pytest -q
 node --test browser/tests/*.test.mjs
 ```
 
-真实模型检查需显式启用，见 [贡献指南](CONTRIBUTING.md)。当前接口版本为 `0.2.1`。本地执行 `uv build` 后，用 `uv run python scripts/verify_dist.py` 检查 wheel 与 sdist。支持范围及尚未覆盖的平台场景见[自托管与运行配置](docs/deployment.md)。
+真实模型检查需显式启用，见 [贡献指南](CONTRIBUTING.md)。当前接口版本为 `0.2.5`。本地执行 `uv build` 后，用 `uv run python scripts/verify_dist.py` 检查 wheel 与 sdist。支持范围及尚未覆盖的平台场景见[自托管与运行配置](docs/deployment.md)。
 
 [参与贡献](CONTRIBUTING.md) · [路线图](ROADMAP.md) · [社区规范](CODE_OF_CONDUCT.md) · [私下报告安全问题](SECURITY.md)

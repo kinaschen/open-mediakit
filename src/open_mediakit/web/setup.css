@@ -73,8 +73,8 @@ html[data-theme="dark"] .preparation-error { color: #f4b8a6; background: #352721
 html[data-theme="dark"] .is-failed .preparation-step-mark, html[data-theme="dark"] .availability[data-state="failed"] .availability-icon { background: #352721; color: #f4b8a6; }
 @keyframes preparation-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .preparation-dialog *, .menu-tag.is-running .setup-tag-dot, .availability-icon::before { animation: none !important; } }
-.environment-settings { margin: 18px 0 26px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); padding: 16px 20px; }
-.environment-settings > summary { cursor: pointer; font-size: 12px; font-weight: 600; }
+.environment-settings { margin: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--card); padding: 16px 20px; }
+.environment-settings > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
 .environment-settings > p { font-size: 11px; color: var(--muted); line-height: 1.8; margin: 14px 0; }
 .environment-settings-form fieldset { border: 0; border-top: 1px solid var(--line); margin: 18px 0 0; padding: 14px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
 .environment-settings-form legend { color: var(--muted); font-size: 11px; padding-right: 10px; }

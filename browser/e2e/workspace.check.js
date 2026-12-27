@@ -10,6 +10,20 @@ async (page, options = {}) => {
   await page.getByRole('heading', { name: '媒体工作台', exact: true }).waitFor()
   assert(await page.locator('#task-dock').count() === 0, 'Duplicate task queue entry')
 
+  const credits = page.getByRole('dialog', { name: '关于 Open MediaKit' })
+  const trigger = page.getByRole('button', { name: /^Open MediaKit/ })
+  await trigger.click()
+  await credits.getByRole('link', { name: /GitHub/ }).waitFor()
+  await credits.getByRole('heading', { name: '开源致谢' }).waitFor()
+  await credits.getByRole('table', { name: '主要开源组件' }).waitFor()
+  assert(await credits.getByRole('link', { name: 'FFmpeg' }).getAttribute('href') === 'https://ffmpeg.org/', 'FFmpeg attribution')
+  await page.keyboard.press('Escape')
+  await credits.waitFor({ state: 'hidden' })
+  await trigger.click()
+  await credits.getByRole('button', { name: '关闭关于窗口' }).click()
+  await credits.waitFor({ state: 'hidden' })
+  checks.push('Open-source credits')
+
   await open('图片压缩')
   await page.locator('#inputs input[type=file]').setInputFiles(`${fixtureDir}/image.png`)
   await page.getByRole('spinbutton', { name: '自定义比例' }).fill('0.25')
@@ -158,8 +172,11 @@ async (page, options = {}) => {
   checks.push('repair region survives refresh without invoking a model')
 
   await page.getByRole('link', { name: '模型与环境', exact: true }).click()
+  await page.getByRole('tab', { name: '模型管理' }).click()
   await page.locator('.model-card').first().waitFor()
   assert(await page.locator('.model-card').count() >= 8, 'Incomplete model catalog')
+  await page.getByRole('tab', { name: '存储管理' }).click()
+  assert(await page.locator('.model-card').first().isHidden(), 'Models leaked into storage')
   assert(await page.getByRole('button', { name: '清空工作区缓存', exact: true }).count() === 1, 'Missing workspace storage control')
   checks.push('model/environment manager and storage controls')
   return checks

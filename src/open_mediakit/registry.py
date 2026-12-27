@@ -29,6 +29,7 @@ class Tool:
 
     def schema(self):
         status = self.availability()
+        reason = status.get("unsupported_reason")
         return {
             "name": self.name,
             "title": self.title,
@@ -51,8 +52,9 @@ class Tool:
             "extra": self.extra,
             "external": self.external,
             **status,
-            "setup": classify(status["missing"]),
-            "readiness": self.readiness(status["available"]),
+            "setup": classify([] if reason else status["missing"]),
+            "readiness": ({"state": "unsupported", "message": reason} if reason
+                          else self.readiness(status["available"])),
         }
 
     def readiness(self, available):
@@ -61,6 +63,8 @@ class Tool:
         return status(self, available)
 
     def availability(self):
+        from .managed_runtimes import unsupported_runtime
+
         missing = []
         if self.extra:
             from .prepare import EXTRA_PARTS, package_ready
@@ -96,6 +100,9 @@ class Tool:
                     executable(binary)
                 except FileNotFoundError:
                     missing.append(binary)
+        reason = unsupported_runtime(missing)
+        if reason:
+            return {"available": False, "missing": [reason], "unsupported_reason": reason}
         return {"available": not missing, "missing": missing}
 
 

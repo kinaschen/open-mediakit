@@ -2,6 +2,7 @@ import { $, el, size } from './dom.js'
 import { modelImportButton } from './settings.js'
 
 export function preparationState(tool, job) {
+  if (tool?.unsupported_reason) return { kind: 'unsupported', title: '当前平台不可用', detail: tool.unsupported_reason, action: '' }
   const automatic = tool?.setup?.automatic || []
   const manual = tool?.setup?.manual || []
   const current = job?.steps?.find(step => ['running', 'waiting'].includes(step.status))

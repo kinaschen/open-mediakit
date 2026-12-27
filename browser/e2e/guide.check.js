@@ -25,6 +25,32 @@ async (page, { baseURL }) => {
   await page.goto(baseURL)
   await page.getByRole('heading', { name: '媒体工作台' }).waitFor()
   assert(await page.locator('.guide-welcome').count() === 0, 'Dismissal lost')
+  await page.route('**/api/v1/{tools,status}', async route => {
+    const response = await route.fetch()
+    const body = await response.json()
+    Object.assign(body.tools.find(tool => tool.name === 'audio.separate'), {
+      available: false, unsupported_reason: 'Intel Mac 依赖冲突',
+    })
+    await route.fulfill({ response, json: body })
+  })
+  await page.goto(baseURL + '/status')
+  const blocked = page.locator('.menu-tool[aria-disabled=true]').first()
+  await blocked.getByText('不可用').waitFor()
+  assert(!await blocked.getAttribute('href'), 'Unsupported tool is still linked')
+  assert(await page.getByRole('tab').count() === 3, 'Expected three status tabs')
+  await page.getByRole('tab', { name: '运行环境', selected: true }).waitFor()
+  await page.getByRole('tab', { name: '模型管理' }).click()
+  const card = page.locator('.model-card.is-unsupported')
+  await card.getByText('Intel Mac 依赖冲突').waitFor()
+  assert(!await card.locator('.model-actions button, .model-import').count(), 'Unsupported setup available')
+  await page.keyboard.press('ArrowRight')
+  await page.reload()
+  await page.locator('#server-storage').waitFor()
+  await page.getByRole('tab', { name: '运行环境' }).click()
+  await button('展开引导').click()
+  await page.locator('.environment-overview').waitFor()
+  await page.locator('#environment-settings > summary').waitFor()
+  assert(await page.locator('.guide-choices input:disabled').count() === 1, 'Unsupported guide choice')
   assert(posts.length === 0, 'Guide triggered a write without explicit consent')
   return ['guide multi-select, disclosure, dismissal and local example without uploads']
 }

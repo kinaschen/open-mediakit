@@ -24,7 +24,7 @@ async (page, options = {}) => {
   })
   await page.route('**/api/v1/setup/fixture-accepted-install', route => route.fulfill({ json: job }))
   try {
-    await page.goto(`${baseURL}/status`)
+    await page.goto(`${baseURL}/status?tab=guide`)
     await page.getByRole('heading', { name: '首次使用向导', exact: true }).waitFor()
     assert((await page.locator('.installation-location').textContent()).includes(new URL(baseURL).origin), 'Wrong service location')
     assert((await page.locator('.installation-steps').textContent()).includes('复用'), 'Existing Torch not explained')

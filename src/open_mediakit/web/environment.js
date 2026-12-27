@@ -1,5 +1,5 @@
 import { el, size } from './dom.js'
-import { renderSettings, modelImportButton } from './settings.js?v=ubuntu-install-v1'
+import { renderSettings, modelImportButton } from './settings.js?v=tabs-v2'
 import { renderStorage } from './storage.js'
 
 const modelTools = {
@@ -93,7 +93,7 @@ function installationGuide(report, models, setups, settings, onPrepare, onExampl
   const tools = report.tools.filter(tool => !tool.basic || !tool.available)
   function redraw() {
     list.replaceChildren()
-    for (const tool of tools.filter(t => selectedTools.has(t.name))) {
+    for (const tool of tools.filter(t => !t.unsupported_reason && selectedTools.has(t.name))) {
       const item = el('div', 'guide-item')
       const row = el('div', 'guide-row')
       const job = setups[tool.name]
@@ -117,13 +117,15 @@ function installationGuide(report, models, setups, settings, onPrepare, onExampl
     const option = el('label')
     const check = el('input')
     check.type = 'checkbox'
-    check.checked = selectedTools.has(tool.name)
+    check.disabled = Boolean(tool.unsupported_reason)
+    if (check.disabled) option.title = tool.unsupported_reason
+    check.checked = !check.disabled && selectedTools.has(tool.name)
     check.onchange = () => {
       if (check.checked) selectedTools.add(tool.name)
       else selectedTools.delete(tool.name)
       redraw()
     }
-    option.append(check, el('span', '', tool.title), el('small', '', tool.readiness?.state === 'failed' ? '需检查' : tool.available ? '可用' : '待准备'))
+    option.append(check, el('span', '', tool.title), el('small', '', tool.unsupported_reason ? '不可用' : tool.readiness?.state === 'failed' ? '需检查' : tool.available ? '可用' : '待准备'))
     choices.append(option)
   }
   redraw()
@@ -132,7 +134,8 @@ function installationGuide(report, models, setups, settings, onPrepare, onExampl
 }
 
 export function renderEnvironment(container, report, { models, setups, onExample, configuration, usage, onPreview, onCleanup, onSave, onImport, onPrepare, onCheck, onClear, storageAvailable }) {
-  const settingsOpen = container.querySelector('#environment-settings')?.open
+  const expanded = new Set(Array.from(container.querySelectorAll('.model-details[open]'), item => item.dataset.model))
+  const activeTab = container.querySelector('[role="tab"]:focus')?.id
   const previousForm = container.querySelector('.environment-settings-form')
   const focused = previousForm?.contains(document.activeElement) ? document.activeElement.name : null
   const edited = previousForm?.dataset.dirty === 'true'
@@ -154,35 +157,45 @@ export function renderEnvironment(container, report, { models, setups, onExample
     const damaged = model.artifacts?.some(item => ['size-mismatch', 'checksum-mismatch'].includes(item.integrity))
     const card = el('section', 'model-card')
     const head = el('div', 'model-card-head')
-    const checked = tool?.readiness?.state
-    head.append(el('h3', '', model.title), el('span', checked === 'verified' && !damaged && !running ? 'status-ok' : 'status-wait', running ? setup.purpose === 'check' ? '自检中' : '准备中' : damaged ? '文件异常' : checked === 'failed' ? '自检未通过' : tool?.available ? checked === 'verified' ? '自检通过' : '已准备 · 待自检' : '待准备'))
-    card.append(head, el('p', 'model-purpose', model.purpose))
-    if (damaged) card.append(el('p', 'model-error', '本地文件未通过完整性检查，请替换后重新校验。'))
+    const details = el('details', 'model-details')
+    details.dataset.model = model.id
+    details.open = expanded.has(model.id)
+    details.append(el('summary', '', '文件与许可'))
+    if (tool?.unsupported_reason) {
+      card.classList.add('is-unsupported')
+      head.append(el('h3', '', model.title), el('span', 'status-unavailable', '不可用'))
+      card.append(head, el('p', 'model-purpose', model.purpose), el('p', 'model-steps', tool.unsupported_reason))
+    } else {
+      const checked = tool?.readiness?.state
+      head.append(el('h3', '', model.title), el('span', checked === 'verified' && !damaged && !running ? 'status-ok' : 'status-wait', running ? setup.purpose === 'check' ? '自检中' : '准备中' : damaged ? '文件异常' : checked === 'failed' ? '自检未通过' : tool?.available ? checked === 'verified' ? '自检通过' : '已准备 · 待自检' : '待准备'))
+      card.append(head, el('p', 'model-purpose', model.purpose))
+      if (damaged) card.append(el('p', 'model-error', '本地文件未通过完整性检查，请替换后重新校验。'))
+    }
     for (const artifact of model.artifacts || []) {
       const file = el('div', 'model-file')
       file.append(el('strong', '', artifact.file), el('span', '', `${size(artifact.size_bytes)} · ${integrityLabels[artifact.integrity] || '尚未校验'}`))
       const path = el('code', '', artifact.path)
       path.title = artifact.path
       file.append(path)
-      card.append(file)
-      card.append(modelImportButton(model, artifact, onImport))
+      details.append(file)
+      if (!tool?.unsupported_reason) details.append(modelImportButton(model, artifact, onImport))
     }
-    if (tool && !tool.available) {
+    if (tool && !tool.available && !tool.unsupported_reason) {
       const steps = el('div', 'model-steps')
       for (const step of tool.steps || []) steps.append(el('p', '', step))
-      card.append(steps)
+      details.append(steps)
     }
-    if (setup) card.append(el('p', setup.status === 'failed' ? 'model-error' : 'model-activity', running ? '准备正在后台进行，可打开面板查看进度。' : setup.status === 'failed' ? '上次准备未完成，可查看原因并继续。' : setup.message))
-    const license = el('details', 'model-license')
-    license.append(el('summary', '', '来源与许可'), el('p', '', `代码：${model.code_license}`), el('p', '', `权重：${model.weights_license}`))
+    if (setup && !tool?.unsupported_reason) card.append(el('p', setup.status === 'failed' ? 'model-error' : 'model-activity', running ? '准备正在后台进行，可打开面板查看进度。' : setup.status === 'failed' ? '上次准备未完成，可查看原因并继续。' : setup.message))
+    const license = el('div', 'model-license')
+    license.append(el('p', '', `代码：${model.code_license}`), el('p', '', `权重：${model.weights_license}`))
     const upstream = el('a', '', '查看上游项目 ↗')
     upstream.href = model.upstream
     upstream.target = '_blank'
     upstream.rel = 'noopener noreferrer'
     license.append(upstream)
-    card.append(license)
+    details.append(license)
     const actions = el('div', 'model-actions')
-    if (tool) {
+    if (tool && !tool.unsupported_reason) {
       const button = el('button', 'secondary', running ? '查看准备进度' : tool.available ? '查看准备 / 运行自检' : '查看准备项')
       button.type = 'button'
       button.onclick = () => onPrepare(tool.name)
@@ -196,9 +209,9 @@ export function renderEnvironment(container, report, { models, setups, onExample
         button.textContent = '正在校验…'
         try { await onCheck(model.id) } finally { button.disabled = false; button.textContent = '校验本地文件' }
       }
-      actions.append(button)
+      details.append(button)
     }
-    card.append(actions)
+    card.append(actions, details)
     grid.append(card)
   }
   const local = el('section', 'browser-storage')
@@ -208,8 +221,9 @@ export function renderEnvironment(container, report, { models, setups, onExample
   clear.type = 'button'
   clear.onclick = onClear
   local.append(copy, clear)
+  const requested = new URLSearchParams(location.search).get('tab')
   const settings = renderSettings(configuration, onSave)
-  settings.open = Boolean(settingsOpen)
+  settings.open = requested === 'settings' || Boolean(container.querySelector('#environment-settings')?.open)
   if (edited.length) {
     const form = settings.querySelector('form')
     form.dataset.dirty = 'true'
@@ -221,15 +235,53 @@ export function renderEnvironment(container, report, { models, setups, onExample
     }
   }
   const storage = container.querySelector('#server-storage') || renderStorage(usage, { onPreview, onCleanup })
-  container.replaceChildren(
-    environment,
-    installationGuide(report, models, setups, settings, onPrepare, onExample,
-      container.querySelector('#guide-body') ? !container.querySelector('#guide-body').hidden : !guideHidden()),
-    el('h2', 'section-title', '模型与依赖'),
-    grid,
-    settings,
-    storage,
-    local,
-  )
+  const previousGuide = container.querySelector('#guide-body')
+  const showGuide = requested === 'guide' || (requested !== 'settings' && !(previousGuide?.hidden ?? guideHidden()))
+  const guide = installationGuide(report, models, setups, settings, onPrepare, onExample, showGuide)
+  const tabs = el('div', 'status-tabs')
+  tabs.setAttribute('role', 'tablist')
+  tabs.setAttribute('aria-label', '模型与环境')
+  const sections = [
+    ['environment', '运行环境', environment, guide, settings],
+    ['models', '模型管理', grid],
+    ['storage', '存储管理', storage, local],
+  ]
+  const panels = sections.map(([key, label, ...content], index) => {
+    const tab = action(label, () => selectTab(key), 'status-tab')
+    tab.id = 'tab-' + key
+    tab.setAttribute('role', 'tab')
+    tab.onkeydown = event => {
+      const count = sections.length
+      const next = { ArrowLeft: (index + count - 1) % count, ArrowRight: (index + 1) % count,
+        Home: 0, End: count - 1 }[event.key]
+      if (next === undefined) return
+      event.preventDefault()
+      tabs.children[next].focus()
+      tabs.children[next].click()
+    }
+    const panel = el('div', 'status-panel')
+    panel.id = 'panel-' + key
+    tab.setAttribute('aria-controls', panel.id)
+    panel.setAttribute('role', 'tabpanel')
+    panel.setAttribute('aria-labelledby', tab.id)
+    panel.append(...content)
+    tabs.append(tab)
+    return panel
+  })
+  function selectTab(key) {
+    const current = Math.max(0, sections.findIndex(([id]) => id === key))
+    panels.forEach((panel, index) => {
+      panel.hidden = index !== current
+      tabs.children[index].tabIndex = panel.hidden ? -1 : 0
+      tabs.children[index].setAttribute('aria-selected', String(!panel.hidden))
+    })
+    const url = new URL(location.href)
+    if (current) url.searchParams.set('tab', sections[current][0])
+    else url.searchParams.delete('tab')
+    if (location.pathname === '/status' && url.href !== location.href) history.replaceState(null, '', url)
+  }
+  selectTab(requested)
+  container.replaceChildren(tabs, ...panels)
+  if (activeTab) document.getElementById(activeTab)?.focus({ preventScroll: true })
   if (focused) settings.querySelector('form').elements.namedItem(focused)?.focus({ preventScroll: true })
 }

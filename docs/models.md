@@ -18,7 +18,7 @@ Open MediaKit 将普通媒体处理与模型推理分开。基础命令不安装
 
 ## 本地文件与校验
 
-默认模型目录为运行命令时的 `./models`。WebUI 可在「模型与环境 → 环境设置」更改绝对路径；命令行仍兼容 `OPEN_MEDIAKIT_MODEL_DIR`，安装包目录无需可写。
+默认模型目录为运行命令时的 `./models`。WebUI 可在「模型与环境 → 运行环境 → 环境设置」更改绝对路径；命令行仍兼容 `OPEN_MEDIAKIT_MODEL_DIR`，安装包目录无需可写。
 
 ```bash
 export OPEN_MEDIAKIT_MODEL_DIR=/absolute/path/to/models
