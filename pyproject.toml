@@ -1,18 +1,18 @@
 [project]
 name = "open-mediakit"
-version = "0.2.5"
+version = "0.3.0"
 description = "Local-first image, video and audio processing tools."
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 license = "MIT"
-dependencies = ["numpy>=2,<3", "opencv-python>=4.10,<5", "pillow>=11,<13", "scenedetect>=0.6.7.1,<0.7", "jsonschema>=4.23,<5"]
+dependencies = ["numpy>=2,<3", "opencv-python>=5.1,<6", "pillow>=13,<14", "scenedetect>=0.7.4,<0.8", "jsonschema>=4.23,<5"]
 
 [project.optional-dependencies]
 local-upscale = ["torch>=2.2,<3"]
 video-depth = ["torch>=2.2,<3", "torchvision>=0.17,<1", "einops>=0.8,<1", "easydict>=1.13,<2", "tqdm>=4.66,<5"]
 subtitle-removal = ["torch>=2.2,<3"]
 image-inpaint = ["torch>=2.2,<3"]
-offline-asr = ["funasr>=1.4.14,<1.5", "modelscope>=1.20,<2", "kaldi-native-fbank>=1.22,<2", "torch>=2.2,<3"]
+offline-asr = ["funasr>=1.5,<1.6", "modelscope>=1.20,<2", "kaldi-native-fbank>=1.22,<2", "torch>=2.2,<3"]
 server = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1"]
 service = ["redis>=5,<9"]
 mcp = ["mcp>=2,<3", "httpx>=0.28,<1"]
@@ -35,7 +35,7 @@ mediakit-server = "open_mediakit.server:main"
 mediakit-mcp = "open_mediakit.mcp_server:main"
 
 [dependency-groups]
-dev = ["pytest>=8,<9", "ruff>=0.12,<1", "hatchling>=1.27", "httpx>=0.28,<1"]
+dev = ["pytest>=9,<10", "ruff>=0.12,<1", "hatchling>=1.27", "httpx>=0.28,<1"]
 
 [build-system]
 requires = ["hatchling>=1.27"]

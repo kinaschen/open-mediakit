@@ -44,8 +44,7 @@ def log(message):
 
 def detect_scenes(input_path, detector, threshold, min_scene_len, adaptive_threshold):
     """返回一个输入视频的 PySceneDetect 镜头边界。"""
-    video = open_video(str(input_path))
-    try:
+    with open_video(str(input_path)) as video:
         scene_manager = SceneManager()
         min_len_frames = max(1, round(min_scene_len * video.frame_rate))
 
@@ -71,12 +70,6 @@ def detect_scenes(input_path, detector, threshold, min_scene_len, adaptive_thres
         log(f"正在分析画面变化，查找镜头边界（文件：{input_path.name}）...")
         scene_manager.detect_scenes(video=video, show_progress=False)
         return scene_manager.get_scene_list()
-    finally:
-        # PySceneDetect 不提供统一 close()，OpenCV 后端需要显式释放解码器，
-        # 否则同一进程复检长视频时可能无法再次打开硬件解码资源。
-        capture = getattr(video, "capture", None)
-        if capture is not None:
-            capture.release()
 
 
 def detect_scenes_with_fallback(input_path, detector, threshold, min_scene_len, adaptive_threshold, duration):
@@ -109,8 +102,8 @@ def build_scenes(scene_list, duration):
 
     scenes = []
     for index, (start_time, end_time) in enumerate(scene_list, start=1):
-        start = max(0.0, start_time.get_seconds())
-        end = min(duration, end_time.get_seconds())
+        start = max(0.0, start_time.seconds)
+        end = min(duration, end_time.seconds)
         if end - start >= 0.05:
             scenes.append(scene_record(index, start, end))
     if not scenes:
@@ -335,9 +328,9 @@ def refine_long_scenes(
     )
     retry_boundaries = sorted(
         {
-            round(start_time.get_seconds(), 6)
+            round(start_time.seconds, 6)
             for start_time, _ in retry_scene_list
-            if start_time.get_seconds() > 0
+            if start_time.seconds > 0
         }
     )
     frame_rate = probe_video_info(input_path)[1]

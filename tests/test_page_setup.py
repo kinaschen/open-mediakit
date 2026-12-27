@@ -123,7 +123,7 @@ def test_shared_install_preserves_existing_cuda_torch_and_never_creates_env(monk
             constraints.append(Path(command[command.index("--constraint") + 1]).read_text())
 
     monkeypatch.setattr(managed_runtimes, "run", run)
-    managed_runtimes.install_inference(("funasr>=1.4.14,<1.5",), lambda message: None)
+    managed_runtimes.install_inference(("funasr>=1.5,<1.6",), lambda message: None)
     assert all(command[0] == str(target) for command in calls)
     assert all("venv" not in command and "create" not in command for command in calls)
     assert constraints == ["torch==2.13.0+cu132\n"] * 2

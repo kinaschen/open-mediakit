@@ -6,7 +6,7 @@ import pytest
 
 from open_mediakit.media_tools import ffmpeg_command, ffprobe_command, require_ok, run_command
 from open_mediakit.mute_video import mute_video
-from open_mediakit.shot_split import split_shots
+from open_mediakit.shot_split import build_scenes, detect_scenes, split_shots
 from open_mediakit.storyboard import create_storyboard
 from open_mediakit.video_extract_frame import extract_frame
 
@@ -58,6 +58,20 @@ def test_actual_frame_selection(video, tmp_path):
     assert extract_frame(video, tmp_path / "fifth.png", position="frame", frame_number=5)["frame_number"] == 5
     with pytest.raises(ValueError, match="超出"):
         extract_frame(video, tmp_path / "bad.png", position="frame", frame_number=500)
+
+
+@pytest.mark.parametrize("detector", ["content", "adaptive"])
+def test_shot_boundary_seconds(tmp_path, detector):
+    source = tmp_path / "cut.mp4"
+    result = run_command(ffmpeg_command(
+        "-y", "-f", "lavfi", "-i", "color=black:s=96x64:r=10:d=1",
+        "-f", "lavfi", "-i", "color=white:s=96x64:r=10:d=1",
+        "-filter_complex", "concat=n=2:v=1:a=0", "-c:v", "libx264", "-threads", "1", str(source),
+    ))
+    require_ok(result, "fixture")
+    boundaries = detect_scenes(source, detector, threshold=20, min_scene_len=0.2, adaptive_threshold=3)
+    scenes = build_scenes(boundaries, 2)
+    assert [(s["start"], s["end"]) for s in scenes] == [(0, 1), (1, 2)]
 
 
 def test_shot_split_and_local_storyboard(video, tmp_path):

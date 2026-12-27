@@ -13,7 +13,7 @@ Edit images, video and audio on your computer or a self-hosted server. Preview c
 
 ## Try it locally
 
-Use [uv](https://docs.astral.sh/uv/) and Python 3.11–3.14. Clone the repository or unpack a [release](https://github.com/kinaschen/open-mediakit/releases) and start at the sync step.
+Use [uv](https://docs.astral.sh/uv/) and Python 3.11–3.14. The locked OpenCV 5.1 wheels for Intel and Apple Silicon Macs require macOS 15 or later. Clone the repository or unpack a [release](https://github.com/kinaschen/open-mediakit/releases) and start at the sync step.
 
 ```bash
 git clone https://github.com/kinaschen/open-mediakit.git

@@ -49,7 +49,7 @@ uv run --no-sync mediakit web
 
 以下示例使用当前目录的 `input.png`。若已安装其他可选依赖，请保留对应的 `--extra` 并使用 `uv run --no-sync`。
 
-需要 Python 3.11–3.14。视频与音频处理使用支持 H.264 / AAC 的 FFmpeg 与 FFprobe，可在 WebUI 的「模型与环境」中安装便携版，也可复用系统已有程序。命令行用户可自行安装并加入 PATH。
+需要 Python 3.11–3.14。锁定的 OpenCV 5.1 预编译包在 Intel Mac 和 Apple Silicon 上均要求 macOS 15 或更高版本。视频与音频处理使用支持 H.264 / AAC 的 FFmpeg 与 FFprobe，可在 WebUI 的「模型与环境」中安装便携版，也可复用系统已有程序。命令行用户可自行安装并加入 PATH。
 
 ```bash
 uv sync
@@ -129,6 +129,6 @@ uv run --no-sync pytest -q
 node --test browser/tests/*.test.mjs
 ```
 
-真实模型检查需显式启用，见 [贡献指南](CONTRIBUTING.md)。当前接口版本为 `0.2.5`。本地执行 `uv build` 后，用 `uv run python scripts/verify_dist.py` 检查 wheel 与 sdist。支持范围及尚未覆盖的平台场景见[自托管与运行配置](docs/deployment.md)。
+真实模型检查需显式启用，见 [贡献指南](CONTRIBUTING.md)。当前接口版本为 `0.3.0`。本地执行 `uv build` 后，用 `uv run python scripts/verify_dist.py` 检查 wheel 与 sdist。支持范围及尚未覆盖的平台场景见[自托管与运行配置](docs/deployment.md)。
 
 [参与贡献](CONTRIBUTING.md) · [路线图](ROADMAP.md) · [社区规范](CODE_OF_CONDUCT.md) · [私下报告安全问题](SECURITY.md)

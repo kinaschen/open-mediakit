@@ -29,7 +29,7 @@ COMPONENTS = {
         "modules": ("torch",),
     },
     "funasr": {
-        "packages": ("funasr>=1.4.14,<1.5", "modelscope>=1.20,<2", "kaldi-native-fbank>=1.22,<2"),
+        "packages": ("funasr>=1.5,<1.6", "modelscope>=1.20,<2", "kaldi-native-fbank>=1.22,<2"),
         "label": "安装 FunASR",
         "modules": ("funasr", "modelscope", "kaldi_native_fbank"),
     },
