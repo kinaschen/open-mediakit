@@ -245,11 +245,14 @@ class SetupService:
         if status.get("unsupported_reason"):
             raise ValueError(status["unsupported_reason"])
         plan = classify(status["missing"])
-        actions = [{"kind": "selfcheck", "tool": name, "lane": "env", "label": "校验文件并运行本地自检"}] if check else plan["automatic"]
+        verification = {"kind": "selfcheck", "tool": name, "lane": "env", "label": "校验文件并运行本地自检"}
+        actions = [verification] if check else plan["automatic"]
         if not actions:
             if not plan["manual"]:
                 return self.start(name, check=True)
             raise ValueError("请在页面导入所需模型：" + "；".join(item["label"] for item in plan["manual"]))
+        if not check and not plan["manual"]:
+            actions = [*actions, verification]
         with self._lock:
             current = self._by_tool.get(name)
             if current and self._jobs[current]["status"] in self.ACTIVE:
@@ -391,5 +394,7 @@ class SetupService:
             self._finish(job_id, status="cancelled" if cancelled else "failed", message="准备已取消，已完成部分会保留" if cancelled else str(error), error=None if cancelled else str(error))
             return
         ready = not remaining["automatic"] and not remaining["manual"]
-        message = "自检通过，可以开始处理。" if ready and actions[0]["kind"] == "selfcheck" else "准备完成，可运行自检确认。" if ready else "仍有准备项未完成，请查看剩余步骤。"
+        message = "仍有准备项未完成，请查看剩余步骤。"
+        if ready:
+            message = "自检通过，可以开始处理。" if actions[-1]["kind"] == "selfcheck" else "准备完成，可运行自检确认。"
         self._finish(job_id, status="succeeded", message=message, error=None, ready=ready)

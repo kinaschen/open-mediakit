@@ -20,7 +20,14 @@ export function progressBar(job) {
 export function renderTasks(container, jobs, { title, open, cancel, filter = 'all' }) {
   container.replaceChildren()
   const visible = jobs.filter(job => filter === 'all' || (filter === 'active' ? ['queued', 'running'].includes(job.status) : !['queued', 'running'].includes(job.status)))
-  if (!visible.length) { container.append(el('p', 'empty', filter === 'active' ? '当前没有进行中的任务' : '暂无处理任务')); return }
+  if (!visible.length) {
+    const empty = el('div', 'task-empty')
+    const messages = { active: '当前没有进行中的任务', finished: '暂无已结束的任务' }
+    empty.append(el('strong', '', messages[filter] || '暂无处理任务'))
+    if (!jobs.length) empty.append(el('p', '', '选择工具并开始处理后，任务会显示在这里。'))
+    container.append(empty)
+    return
+  }
   for (const job of visible) {
     const row = el('div', 'task-row')
     row.dataset.jobId = job.id

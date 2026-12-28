@@ -113,6 +113,7 @@ def test_first_torch_install_uses_special_index_separately_from_project_packages
     monkeypatch.setattr(managed_runtimes, "install_shared", lambda packages, *args, **kwargs: calls.append((packages, kwargs)))
     monkeypatch.setattr(managed_runtimes, "run", lambda *args: None)
     managed_runtimes.install_inference(("torch>=2.2,<3",), lambda message: None)
+    assert calls[0][0] == ["torch>=2.2,<2.11"]
     assert calls[0][1] == {"index_url": network.TORCH + "/cu130", "project_dependencies": False}
     assert calls[1][1] == {}
 
@@ -140,3 +141,18 @@ def test_invalid_network_settings_are_rejected_before_saving(values, tmp_path):
     with pytest.raises(ValueError):
         configuration.save(values)
     assert not (tmp_path / "settings.json").exists()
+
+
+def test_wsl_gpu_without_shell_path(monkeypatch):
+    from subprocess import CompletedProcess
+
+    monkeypatch.setattr(network.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(network.shutil, "which", lambda name: None)
+    monkeypatch.setattr(network.Path, "is_file", lambda path: str(path) == "/usr/lib/wsl/lib/nvidia-smi")
+
+    def probe(command, **kwargs):
+        assert command[0] == "/usr/lib/wsl/lib/nvidia-smi"
+        return CompletedProcess(command, 0, stdout="621.47")
+
+    monkeypatch.setattr(network.subprocess, "run", probe)
+    assert network.torch_build() == "cu130"

@@ -7,6 +7,34 @@ import pytest
 from open_mediakit import prepare
 
 
+@pytest.mark.parametrize("fail_check", [False, True])
+def test_model_preparation_checks_once_after_download(monkeypatch, fail_check):
+    calls = []
+
+    class Tool:
+        def availability(self):
+            return {"missing": [] if calls else ["model: big-lama.pt"]}
+
+    def run(action, *args):
+        calls.append(action["kind"])
+        if fail_check and action["kind"] == "selfcheck":
+            raise RuntimeError("model load failed")
+
+    monkeypatch.setattr("open_mediakit.registry.get_tool", lambda name: Tool())
+    monkeypatch.setattr(prepare, "_run_action", run)
+    service = prepare.SetupService()
+    job = service.start("image.inpaint")
+    for _ in range(200):
+        job = service.get(job["id"])
+        if job["status"] != "running":
+            break
+        time.sleep(0.01)
+    assert calls == ["model", "selfcheck"]
+    assert job["steps"][0]["status"] == "succeeded"
+    assert job["status"] == ("failed" if fail_check else "succeeded")
+    assert job["ready"] is not fail_check
+
+
 def test_asr_preparation_detects_missing_feature_backend(monkeypatch):
     from open_mediakit import managed_runtimes
 

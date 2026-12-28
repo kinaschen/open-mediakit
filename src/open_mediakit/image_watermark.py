@@ -79,7 +79,7 @@ def region_bounds(
 
 
 def inpaint_crop(image: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """在 CPU 上运行 LaMa；最大 768px 上下文，避免大图耗尽工作进程内存。"""
+    """优先使用 CUDA 运行 LaMa；最大 768px 上下文，避免大图耗尽工作进程内存。"""
     path = model_path()
     if not path.is_file():
         raise ImageWatermarkError("缺少图片修复模型，请先运行 mediakit-image-inpaint --download-model")
@@ -98,7 +98,9 @@ def inpaint_crop(image: np.ndarray, mask: np.ndarray) -> np.ndarray:
     tensor = torch.from_numpy(rgb.astype(np.float32).transpose(2, 0, 1)[None] / 255)
     mask_tensor = torch.from_numpy((padded_mask[None, None] > 0).astype(np.float32))
     try:
-        model = torch.jit.load(str(path), map_location="cpu").eval()
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        model = torch.jit.load(str(path), map_location=device).eval()
+        tensor, mask_tensor = tensor.to(device), mask_tensor.to(device)
         with torch.inference_mode():
             prediction = model(tensor, mask_tensor)[0].permute(1, 2, 0).cpu().numpy()
     except (RuntimeError, ValueError, OSError) as error:

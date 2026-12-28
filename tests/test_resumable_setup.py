@@ -107,7 +107,7 @@ def test_cancel_while_waiting_for_installer_and_recover_after_restart(tmp_path, 
 
     monkeypatch.setattr("open_mediakit.registry.get_tool", lambda name: Tool())
     calls = []
-    monkeypatch.setattr(prepare, "_run_action", lambda *args: calls.append("ran"))
+    monkeypatch.setattr(prepare, "_run_action", lambda action, *args: calls.append(action["kind"]))
     service = prepare.SetupService(tmp_path)
     with prepare._env_lock:
         job = service.start("fixture")
@@ -130,7 +130,7 @@ def test_cancel_while_waiting_for_installer_and_recover_after_restart(tmp_path, 
     resumed = restarted.resume(job["id"])
     assert resumed["id"] != job["id"]
     assert wait_done(restarted, resumed["id"])["status"] == "succeeded"
-    assert calls == ["ran"]
+    assert calls == ["package", "selfcheck"]
 
 
 def test_cancel_running_cooperative_download_stays_active_until_stopped(tmp_path, monkeypatch):

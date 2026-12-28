@@ -11,7 +11,7 @@ Open MediaKit 将普通媒体处理与模型推理分开。基础命令不安装
 | [STTN Lite](https://github.com/YaoFANGUK/video-subtitle-remover)，派生自 [STTN](https://github.com/researchmm/STTN) | 框选字幕和小 Logo 擦除 | PyTorch，CPU / CUDA / MPS，按批次处理视频帧 | `infer_model.pth`；`subtitle-removal` extra |
 | [BiSeNet ResNet18](https://github.com/yakhyo/face-parsing) + [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) | 图片脸部轮廓模糊，尽量保留头发 | OpenCV DNN，CPU | `face_parsing_bisenet_resnet18.onnx`、`face_detection_yunet_2023mar.onnx` |
 | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) | 视频人脸检测与跟踪模糊 | OpenCV DNN，CPU | `face_detection_yunet_2023mar.onnx` |
-| [LaMa](https://github.com/advimman/lama) / [TorchScript 发行](https://github.com/enesmsahin/simple-lama-inpainting) | 框选图片去水印 | PyTorch，CPU，限制修复上下文大小 | `big-lama.pt`；`image-inpaint` extra |
+| [LaMa](https://github.com/advimman/lama) / [TorchScript 发行](https://github.com/enesmsahin/simple-lama-inpainting) | 框选图片去水印 | PyTorch，优先使用 CUDA，不可用时使用 CPU，限制修复上下文大小 | `big-lama.pt`；`image-inpaint` extra |
 | [SenseVoiceSmall](https://github.com/QwenAudio/SenseVoice) | 本地语音转写、逐词时间戳、字幕分段 | FunASR，默认 CPU；长音频用 FSMN-VAD 分段 | [SenseVoiceSmall](https://www.modelscope.cn/models/iic/SenseVoiceSmall) 与 [FSMN-VAD](https://www.modelscope.cn/models/iic/speech_fsmn_vad_zh-cn-16k-common-pytorch)；`offline-asr` extra |
 | [Demucs](https://github.com/adefossez/demucs) htdemucs_ft | 人声与伴奏分离 | Demucs 4.1 CLI，复用公共 Python / PyTorch | `htdemucs_ft.yaml` 与四个 `.th` 权重；页面或 `--download-model` 可下载 |
 | FFmpeg / OpenCV / PySceneDetect | 裁切、拼接、缩放、静音、抽帧、镜头检测、故事板 | CPU；部分编码器可选硬件加速 | 无需神经网络权重 |

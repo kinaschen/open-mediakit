@@ -7,7 +7,7 @@ export function preparationState(tool, job) {
   const manual = tool?.setup?.manual || []
   const current = job?.steps?.find(step => ['running', 'waiting'].includes(step.status))
   const completed = job?.steps?.filter(step => step.status === 'succeeded').length || 0
-  const preparingTitle = job?.transfer ? '正在下载模型' : current?.lane === 'file' ? '正在准备模型文件' : '正在准备运行环境'
+  const preparingTitle = current?.kind === 'selfcheck' ? '正在运行本地自检' : job?.transfer ? '正在下载模型' : current?.lane === 'file' ? '正在准备模型文件' : '正在准备运行环境'
   if (['running', 'cancelling'].includes(job?.status)) return {
     kind: 'running', title: job.status === 'cancelling' ? '正在取消准备' : job.connection_error ? '正在恢复准备状态' : job.purpose === 'check' ? '正在运行本地自检' : preparingTitle,
     detail: job.connection_error ? '连接暂时中断，正在重新获取进度。' : [current?.label || '正在准备依赖与模型', current?.status === 'waiting' ? '等待其他依赖安装完成' : '', job.steps?.length ? `${completed} / ${job.steps.length} 项已完成` : ''].filter(Boolean).join(' · '),
@@ -26,7 +26,7 @@ export function preparationState(tool, job) {
   if (!automatic.length) return { kind: 'manual', title: '需要导入模型文件', detail: '选择已下载的模型文件，上传后会自动校验并放到正确位置。', action: '导入模型' }
   return {
     kind: 'pending', title: '首次使用需要准备',
-    detail: manual.length ? `可自动准备 ${automatic.length} 项，另有 ${manual.length} 项可在页面导入。` : '先准备所需依赖与模型，之后即可在本地处理。',
+    detail: manual.length ? `可自动准备 ${automatic.length} 项，另有 ${manual.length} 项可在页面导入。` : '依赖和模型准备完成后，将自动运行本地自检。',
     action: '查看准备项',
   }
 }

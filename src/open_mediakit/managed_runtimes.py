@@ -96,17 +96,10 @@ def _installed_packages(python):
         raise ValueError("无法检查公共 Python 环境：" + str(error)) from error
 
 
-def _environment_changed(python):
+def _refresh_probes():
+    importlib.invalidate_caches()
     _probes.clear()
     _external_platform.cache_clear()
-    config = configuration.settings_path()
-    if config:
-        config.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=config.parent,
-                                         delete=False) as stream:
-            temporary = Path(stream.name)
-            json.dump({"python": python, "changed": time.time_ns()}, stream)
-        temporary.replace(config.parent / "environment.json")
 
 
 def _shared_dependencies(installed):
@@ -167,15 +160,14 @@ def install_shared(packages, progress, on_process=None, *, index_url=None, proje
         probe_command = [*command, "--dry-run", "--report", report]
         _pip_with_fallback(probe_command, progress, on_process, explicit_source=index_url is not None)
         command[command.index("--index-url") + 1] = probe_command[probe_command.index("--index-url") + 1]
-        if report.is_file() and not json.loads(report.read_text())["install"]:
+        plan = json.loads(report.read_text())["install"] if report.is_file() else None
+        if plan == []:
             progress("公共环境中的依赖已满足要求，直接复用")
             return
-        _environment_changed(python)
         try:
             _pip_with_fallback(command, progress, on_process, explicit_source=index_url is not None)
         finally:
-            # A failed or cancelled pip command may have modified some packages.
-            _environment_changed(python)
+            _refresh_probes()
 
 
 def install_inference(packages, progress, on_process=None):
@@ -186,7 +178,8 @@ def install_inference(packages, progress, on_process=None):
         for number, source in enumerate(sources):
             progress("首次准备 PyTorch，使用专用源：" + source)
             try:
-                install_shared(["torch>=2.2,<3"], progress, on_process, index_url=source,
+                # LaMa requires torch.jit.load. Use the tested TorchScript series for new installs.
+                install_shared(["torch>=2.2,<2.11"], progress, on_process, index_url=source,
                                project_dependencies=False)
                 break
             except RuntimeError as error:

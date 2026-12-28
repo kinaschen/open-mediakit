@@ -1,6 +1,8 @@
 """Explicit download sources; never change the machine's global package settings."""
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 import platform
+import shutil
 import re
 import subprocess
 import time
@@ -64,8 +66,11 @@ def torch_build():
     """Choose a conservative official CUDA build from the installed driver."""
     if platform.system() != "Linux":
         return None
+    smi = shutil.which("nvidia-smi")
+    if not smi and Path("/usr/lib/wsl/lib/nvidia-smi").is_file():
+        smi = "/usr/lib/wsl/lib/nvidia-smi"
     try:
-        result = subprocess.run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+        result = subprocess.run([smi or "nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
                                 capture_output=True, text=True, timeout=5)
         driver = int(result.stdout.strip().splitlines()[0].split(".")[0])
         if result.returncode:

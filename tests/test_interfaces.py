@@ -190,7 +190,7 @@ def test_webui_prepare_downloads_only_allowlisted_setup(tmp_path, monkeypatch):
             assert started.wait(2)
             assert any(item["id"] == first.json()["id"] and item["status"] == "running"
                        for item in client.get("/api/v1/setup").json()["setups"])
-            assert seen == [[("package", "torch"), ("model", "big-lama.pt")]]
+            assert seen == [[("package", "torch"), ("model", "big-lama.pt"), ("selfcheck", "selfcheck")]]
             assert client.post("/api/v1/tools/image.inpaint/prepare").json()["id"] == first.json()["id"]
             other = client.post("/api/v1/tools/video.upscale/prepare")
             assert other.status_code == 202

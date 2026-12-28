@@ -61,9 +61,9 @@ html[data-theme="dark"] .menu-tag { border: 0; background: transparent; color: v
 .preparation-resource code { display: block; margin-top: 9px; font-size: 10px; overflow-wrap: anywhere; user-select: all; line-height: 1.6; }
 .preparation-resource a { display: inline-block; margin-top: 8px; }
 .preparation-error { margin-top: 18px; padding: 12px 14px; border-radius: 7px; color: #a23e27; background: #fff4ef; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
-.preparation-log { margin-top: 18px; color: var(--faint); font-size: 10px; }
+.preparation-log { margin-top: 18px; color: var(--faint); font-size: 12px; }
 .preparation-log summary { cursor: pointer; width: fit-content; }
-.preparation-log pre { margin: 10px 0 0; padding: 12px; border-radius: 6px; background: var(--bg); font: 10px/1.7 ui-monospace, SFMono-Regular, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 150px; overflow: auto; user-select: text; }
+.preparation-log pre { margin: 10px 0 0; padding: 12px; border-radius: 6px; background: var(--bg); font: inherit; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 150px; overflow: auto; user-select: text; }
 .preparation-footer { padding: 16px 26px 20px; border-top: 1px solid var(--line); flex: none; background: var(--card); }
 .preparation-footer > p { font-size: 10px; color: var(--faint); line-height: 1.6; margin-bottom: 13px; }
 .preparation-actions { display: flex; align-items: center; gap: 8px; }

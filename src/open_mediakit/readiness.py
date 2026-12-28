@@ -1,7 +1,9 @@
 """Small, explicit local self-checks; cached reports never start model downloads."""
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
+import tempfile
 import threading
 import time
 
@@ -16,14 +18,39 @@ def _path():
     return config.parent / "selfchecks.json" if config else None
 
 
-def fingerprint(tool):
+@lru_cache(maxsize=512)
+def _metadata_version(path, *stamp):
+    # The stat tuple is part of the cache key. Never import worker packages in the server.
+    try:
+        with open(path, encoding="utf-8") as stream:
+            for line in stream:
+                if not line.strip():
+                    break
+                if line.lower().startswith("version:"):
+                    return line.partition(":")[2].strip()
+    except (OSError, UnicodeError):
+        return None
+
+
+def _package_stamp(item):
+    files = [file_stamp(Path(entry[0])) for entry in item["files"]]
+    version = _metadata_version(*files[-1]) if len(files) > 1 else item["version"]
+    return {"name": item["name"], "version": version, "files": files}
+
+
+def fingerprint(tool, packages=()):
     from .managed_runtimes import inference_python
 
     paths = [model_file(name) for name in tool.models]
     paths.append(Path(inference_python()))
-    config = configuration.settings_path()
-    if config:
-        paths.append(config.parent / "environment.json")
+    if tool.name.startswith(("video.", "audio.")):
+        from .media_tools import executable
+
+        for program in ("ffmpeg", "ffprobe"):
+            try:
+                paths.append(Path(executable(program)).absolute())
+            except FileNotFoundError:
+                paths.append(Path(program))
     if tool.name == "audio.transcribe":
         from .offline_asr import MODEL_FILES, VAD_FILES, model_directory, vad_directory
 
@@ -39,10 +66,9 @@ def fingerprint(tool):
         from .audio_separation import repository_directory, runtime_python, WEIGHTS
 
         paths += [Path(runtime_python()), *[repository_directory() / name for name in WEIGHTS]]
-    return {"files": [file_stamp(path) for path in paths],
-            "settings": {key: value for key, value in configuration.saved().items() if key not in configuration.NETWORK_FIELDS},
-            "environment": {key: os.getenv(key, "") for key, *_ in configuration.FIELDS
-                            if key not in configuration.NETWORK_FIELDS}}
+    # Model and executable paths already reflect the effective per-tool settings.
+    return {"schema": 2, "files": [file_stamp(path) for path in paths],
+            "packages": [_package_stamp(item) for item in packages]}
 
 
 def status(tool, available):
@@ -50,10 +76,11 @@ def status(tool, available):
         return {"state": "missing", "message": "需要准备文件或依赖"}
     path = _path()
     try:
-        report = json.loads(path.read_text())[tool.name] if path else None
+        report = json.loads(path.read_text(encoding="utf-8"))[tool.name] if path else None
     except (OSError, ValueError, KeyError):
         report = None
-    if report and report.get("fingerprint") == fingerprint(tool):
+    previous = report.get("fingerprint", {}) if report else {}
+    if previous.get("schema") == 2 and previous == fingerprint(tool, previous.get("packages", ())):
         return {key: value for key, value in report.items() if key != "fingerprint"}
     return {"state": "prepared", "message": "文件与依赖已准备，可运行本地自检"}
 
@@ -87,10 +114,15 @@ def run_check(name, progress, on_process=None):
 
         try:
             progress("检查本地模型加载与运行依赖，不进行下载")
-            run([inference_python(), "-m", "open_mediakit.selfcheck", name], progress, started,
-                env={**os.environ, **configuration.worker_environment(), "HF_HUB_OFFLINE": "1",
-                     "TRANSFORMERS_OFFLINE": "1", "MODELSCOPE_OFFLINE": "1"})
-            check_cancelled()
+            with tempfile.TemporaryDirectory() as work:
+                manifest = Path(work) / "packages.json"
+                run([inference_python(), "-m", "open_mediakit.selfcheck", name, str(manifest)],
+                    progress, started, env={**os.environ, **configuration.worker_environment(),
+                                            "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+                                            "MODELSCOPE_OFFLINE": "1"})
+                check_cancelled()
+                packages = json.loads(manifest.read_text(encoding="utf-8"))
+                report["fingerprint"]["packages"] = packages
         finally:
             if timer:
                 timer.cancel()
@@ -106,7 +138,7 @@ def run_check(name, progress, on_process=None):
             if path:
                 with _lock:
                     try:
-                        records = json.loads(path.read_text())
+                        records = json.loads(path.read_text(encoding="utf-8"))
                     except (OSError, ValueError):
                         records = {}
                     records[name] = report

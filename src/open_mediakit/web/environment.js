@@ -167,7 +167,7 @@ export function renderEnvironment(container, report, { models, setups, onExample
       card.append(head, el('p', 'model-purpose', model.purpose), el('p', 'model-steps', tool.unsupported_reason))
     } else {
       const checked = tool?.readiness?.state
-      head.append(el('h3', '', model.title), el('span', checked === 'verified' && !damaged && !running ? 'status-ok' : 'status-wait', running ? setup.purpose === 'check' ? '自检中' : '准备中' : damaged ? '文件异常' : checked === 'failed' ? '自检未通过' : tool?.available ? checked === 'verified' ? '自检通过' : '已准备 · 待自检' : '待准备'))
+      head.append(el('h3', '', model.title), el('span', checked === 'verified' && !damaged && !running ? 'status-ok' : 'status-wait', running ? (setup.purpose === 'check' || setup.steps?.some(step => step.kind === 'selfcheck' && ['waiting', 'running'].includes(step.status))) ? '自检中' : '准备中' : damaged ? '文件异常' : checked === 'failed' ? '自检未通过' : tool?.available ? checked === 'verified' ? '自检通过' : '已准备 · 待自检' : '待准备'))
       card.append(head, el('p', 'model-purpose', model.purpose))
       if (damaged) card.append(el('p', 'model-error', '本地文件未通过完整性检查，请替换后重新校验。'))
     }

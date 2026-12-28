@@ -127,7 +127,7 @@ def test_shared_install_preserves_existing_cuda_torch_and_never_creates_env(monk
     assert all(command[0] == str(target) for command in calls)
     assert all("venv" not in command and "create" not in command for command in calls)
     assert constraints == ["torch==2.13.0+cu132\n"] * 2
-    assert (tmp_path / "environment.json").is_file()
+    assert not (tmp_path / "environment.json").exists()
     assert not (tmp_path / "models/.runtimes/inference/env").exists()
 
 
@@ -140,21 +140,28 @@ def test_legacy_managed_environments_are_not_selected_implicitly(tmp_path):
     assert managed_runtimes.inference_python() == __import__("open_mediakit.audio_separation", fromlist=["runtime_python"]).runtime_python()
 
 
-def test_failed_install_invalidates_cached_selfchecks(monkeypatch, tmp_path):
+def test_partial_install_only_invalidates_modified_package(monkeypatch, tmp_path):
     from open_mediakit.readiness import fingerprint
     from open_mediakit.registry import get_tool
 
     monkeypatch.setattr(managed_runtimes, "_installed_packages", lambda python: {})
-    before = fingerprint(get_tool("image.inpaint"))
+    metadata = tmp_path / "METADATA"
+    metadata.write_text("Version: 1")
+    packages = [{"name": "fixture", "version": "1", "files": [models.file_stamp(metadata)]}]
+    tool = get_tool("image.inpaint")
+    before = fingerprint(tool, packages)
+    unrelated = fingerprint(get_tool("image.edit"))
 
     def run(command, *args, **kwargs):
         if "install" in command and "--dry-run" not in command:
+            metadata.unlink()
             raise RuntimeError("fixture: partial package install")
 
     monkeypatch.setattr(managed_runtimes, "run", run)
     with pytest.raises(RuntimeError, match="partial"):
-        managed_runtimes.install_shared(["torch>=2.2,<3"], lambda message: None)
-    assert fingerprint(get_tool("image.inpaint")) != before
+        managed_runtimes.install_shared(["fixture"], lambda message: None)
+    assert fingerprint(tool, packages) != before
+    assert fingerprint(get_tool("image.edit")) == unrelated
 
 
 def test_satisfied_dependencies_keep_cached_selfchecks(monkeypatch, tmp_path):
