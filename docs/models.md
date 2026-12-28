@@ -43,6 +43,16 @@ SenseVoice 与 FSMN-VAD 目录均需保留上游 `configuration.json`，用于�
 
 语音特征提取使用 `kaldi-native-fbank`，随 `offline-asr` extra 或页面的 FunASR 准备步骤安装。自检同时验证模型加载与音频特征提取；旧环境缺少此依赖时会提示重新准备。
 
+### LaMa 与 PyTorch 兼容性
+
+LaMa 模型依赖 `torch.jit.load`。工作台通过 PyTorch 专用源首次安装时要求 `torch>=2.2,<2.11`。已有 PyTorch 会被保留。直接使用 `uv sync --extra image-inpaint` 走项目锁文件，可能安装缺少该接口的版本。可在服务使用的 Python 环境中运行以下命令排查。
+
+```bash
+python -c "import torch; print(torch.__version__, hasattr(torch.jit, 'load'), torch.cuda.is_available())"
+```
+
+输出依次为版本、TorchScript 加载接口是否可用、CUDA 是否可用。第二项为 False 时可选用已验证的 PyTorch 2.10.0 环境，再运行自检。第三项为 False 时使用 CPU。Python 3.14 下该接口可能产生兼容性警告。
+
 `IMAGE_INPAINT_MODEL_PATH` 可覆盖 LaMa 权重路径；就绪检查、模型校验、下载和推理使用同一路径。
 
 LaMa 保留显式准备命令 `uv run mediakit-image-inpaint --download-model`。WebUI 的准备面板支持在公共环境安装推理依赖，并显式下载 LaMa、Real-ESRGAN、YuNet、BiSeNet、SenseVoice 与 Demucs。STTN 支持固定上游提交中的 `infer_model.pth` 下载，也可在准备面板上传；所有五种固定单文件模型也可在模型卡片中上传导入，大小和 SHA-256 必须匹配清单，失败不会覆盖已有文件。SenseVoice 的模型目录、Demucs 的模型目录和公共 Python 均可通过页面配置。

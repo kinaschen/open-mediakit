@@ -43,6 +43,12 @@ On Ubuntu 22.04+, run `sudo bash install.sh` from an extracted source release. C
 - **Optional models** — upscale video, estimate relative depth, remove subtitles, inpaint images, blur faces, transcribe speech and separate vocals. Prepare the required runtimes and weights explicitly. Review [third-party terms](THIRD_PARTY_NOTICES.md) before selecting a model.
 - **Remote service** — files are uploaded to the server you choose. Each instance shares one workspace and token. Keep it private and use authentication and HTTPS for remote access.
 
+## Model preparation and upgrades
+
+The workspace runs a local check after automatic preparation finishes. If files still need to be imported, complete that step and run the check manually. Each tool tracks the packages and files used by its check. When upgrading to 0.3.1, run the check once for previously prepared tools to rebuild their records. Existing weights can be reused.
+
+LaMa image inpainting uses CUDA when PyTorch detects it and otherwise runs on the CPU. The workspace preserves existing PyTorch installations. If LaMa reports a missing `torch.jit.load`, see the [model compatibility notes](docs/models.md).
+
 ## HTTP and MCP
 
 ```bash
