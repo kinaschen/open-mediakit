@@ -22,3 +22,4 @@ tools/
 *.onnx
 *.bin
 *.th
+/AGENTS.md

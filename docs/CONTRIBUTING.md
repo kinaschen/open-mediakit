@@ -19,7 +19,7 @@ uv run --no-sync pytest -q
 node --check src/open_mediakit/web/app.js
 ```
 
-Without FastAPI installed, the interface test module skips. Do not report interface validation based only on the base environment. CI installs the server, mcp and service extras before pytest, then builds and runs `scripts/verify_dist.py`. Desktop browser flows and Ubuntu GPU-container installation have been checked. The currently supported installation path and platform verification boundaries are documented in [deployment](docs/deployment.md) and the [Ubuntu installation guide](docs/installation.md).
+Without FastAPI installed, the interface test module skips. Do not report interface validation based only on the base environment. CI installs the server, mcp and service extras before pytest, then builds and runs `scripts/verify_dist.py`. Desktop browser flows and Ubuntu GPU-container installation have been checked. The currently supported installation path and platform verification boundaries are documented in [deployment](deployment.md) and the [Ubuntu installation guide](installation.md).
 
 The lockfile records the PyPI index at `https://pypi.org/simple`. If `uv sync --locked` says that index is no longer configured, unset `UV_DEFAULT_INDEX` for that command.
 

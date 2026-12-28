@@ -55,7 +55,7 @@ python -c "import torch; print(torch.__version__, hasattr(torch.jit, 'load'), to
 
 `IMAGE_INPAINT_MODEL_PATH` 可覆盖 LaMa 权重路径；就绪检查、模型校验、下载和推理使用同一路径。
 
-LaMa 保留显式准备命令 `uv run mediakit-image-inpaint --download-model`。WebUI 的准备面板支持在公共环境安装推理依赖，并显式下载 LaMa、Real-ESRGAN、YuNet、BiSeNet、SenseVoice 与 Demucs。STTN 支持固定上游提交中的 `infer_model.pth` 下载，也可在准备面板上传；所有五种固定单文件模型也可在模型卡片中上传导入，大小和 SHA-256 必须匹配清单，失败不会覆盖已有文件。SenseVoice 的模型目录、Demucs 的模型目录和公共 Python 均可通过页面配置。
+如需下载 LaMa 权重，运行 `uv run mediakit-image-inpaint --download-model`。WebUI 的准备面板支持在公共环境安装推理依赖，并显式下载 LaMa、Real-ESRGAN、YuNet、BiSeNet、SenseVoice 与 Demucs。STTN 支持固定上游提交中的 `infer_model.pth` 下载，也可在准备面板上传；所有五种固定单文件模型也可在模型卡片中上传导入，大小和 SHA-256 必须匹配清单，失败不会覆盖已有文件。SenseVoice 的模型目录、Demucs 的模型目录和公共 Python 均可通过页面配置。
 
 FFmpeg / FFprobe 可在页面安装便携版。Demucs 依赖安装到公共 Python 环境。具体目录和运行方式见[页面准备与配置](deployment.md#页面准备与配置)。仅打开面板不会安装；媒体处理不调用准备下载器。
 

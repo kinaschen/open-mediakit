@@ -45,7 +45,7 @@ On Ubuntu 22.04+, run `sudo bash install.sh` from an extracted source release. C
 
 ## Model preparation and upgrades
 
-The workspace runs a local check after automatic preparation finishes. If files still need to be imported, complete that step and run the check manually. Each tool tracks the packages and files used by its check. When upgrading to 0.3.1, run the check once for previously prepared tools to rebuild their records. Existing weights can be reused.
+The workspace runs a local check after automatic preparation finishes. If files still need to be imported, complete that step and run the check manually. Each tool tracks the packages and files used by its check. When upgrading from a version earlier than 0.3.1, run the check once for previously prepared tools to rebuild their records. Existing weights can be reused.
 
 LaMa image inpainting uses CUDA when PyTorch detects it and otherwise runs on the CPU. The workspace preserves existing PyTorch installations. If LaMa reports a missing `torch.jit.load`, see the [model compatibility notes](docs/models.md).
 
@@ -62,6 +62,6 @@ Explore [API docs](http://127.0.0.1:8000/docs) or connect a Streamable HTTP clie
 
 The detailed guides are in Chinese. See [Ubuntu installation](docs/installation.md), [deployment and Redis workers](docs/deployment.md), [HTTP API](docs/http-api.md), [agent setup](docs/agents.md), [hardware and FAQ](docs/faq.md) and [model preparation](docs/models.md).
 
-[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+[Contributing](docs/CONTRIBUTING.md) · [Code of conduct](docs/CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 Open MediaKit code is [MIT licensed](LICENSE). Model weights and third-party programs are distributed separately.

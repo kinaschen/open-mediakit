@@ -63,6 +63,8 @@ SDIST_FILES = (
     "src/open_mediakit/video_depth.py",
     "src/open_mediakit/video_depth_worker.py",
     "src/open_mediakit/video_depth_setup.py",
+    "docs/CODE_OF_CONDUCT.md",
+    "docs/CONTRIBUTING.md",
     "docs/video-depth.md",
     "install.sh",
     "scripts/install.py",

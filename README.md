@@ -24,7 +24,7 @@
 | 本地模型 | Real-ESRGAN 超清、[视频深度提取](docs/video-depth.md)、STTN 字幕／小标志擦除、LaMa 图片去水印、图片／视频人脸模糊、SenseVoice 转写 |
 | 外部集成 | Demucs 人声分离 |
 
-统一目录目前包含 17 个处理工具。各接口的参数、可用状态和缺失依赖以 `mediakit tools` / `mediakit schema TOOL` 的实时输出为准。外部适配器不代表已完成运行环境和真实素材效果验收。
+运行 `mediakit tools` 查看工具状态和缺失依赖，用 `mediakit schema TOOL` 查看参数。
 
 ## 快速开始
 
@@ -93,21 +93,19 @@ uv run --no-sync mediakit serve --mcp
 - [模型、来源与许可](docs/models.md)
 - [第三方软件与模型声明](THIRD_PARTY_NOTICES.md)
 - [变更记录](CHANGELOG.md)
-- [开发与贡献](CONTRIBUTING.md)
 
 ## 本地模型
 
-基础处理不需要 PyTorch。按需安装可选依赖：
+在「模型与环境」中选择工具，查看所需依赖和权重后点击「准备」。下载可取消或重试。文件齐备后工作台会自动自检。如需手动导入，请在导入后点击「自检」。
+
+自检只使用本地文件，按工具保存结果。从 0.3.1 以前的版本升级时，已准备的工具需重新自检一次，可复用已有权重。常规处理不会自动下载模型或转到云端。
+
+权重默认保存在 `./models`，可用 `OPEN_MEDIAKIT_MODEL_DIR` 更改目录。命令行用户可用以下命令检查本地文件。安装选项、SenseVoice 转写和 LaMa 兼容性见[模型指南](docs/models.md)。
 
 ```bash
-uv sync --extra server --extra mcp --extra local-upscale --extra subtitle-removal --extra image-inpaint
 uv run --no-sync mediakit models list
 uv run --no-sync mediakit models check
 ```
-
-SenseVoice 使用 `offline-asr` extra，并会安装 FunASR 和 PyTorch。权重默认位于 `./models`，可通过 `OPEN_MEDIAKIT_MODEL_DIR` 设置绝对路径。权重与外部二进制不随源码或 wheel 分发，详见 [模型准备](docs/models.md)。
-
-依赖安装和显式模型下载命令可能联网；本地媒体处理不自动下载模型或回退到云端。WebUI 提供素材预览与参数编辑、任务队列、独立结果预览和下载，以及模型与环境管理。浏览器可保存当前工具的素材、参数和选区；任务结果支持图片并排对比、视频同步对比。缺少依赖时可查看准备项，确认后再安装依赖或下载模型；下载任务支持取消、重试和来源支持时的断点续传。程序和模型存储路径可配置；“已准备”与“本地自检通过”分开显示。自动准备完成且无需手动导入时，工作台会自动运行一次自检。自检只使用本地文件，按工具保存结果。升级到 0.3.1 后，旧记录需要重新自检一次，无需重复下载。远程调用会将媒体上传到用户配置的服务器。具体准备流程见[模型与部署文档](docs/models.md)。
 
 ## 处理约定
 
@@ -120,15 +118,6 @@ SenseVoice 使用 `offline-asr` extra，并会安装 FunASR 和 PyTorch。权重
 
 感谢 [FFmpeg](https://ffmpeg.org/)、[PySceneDetect](https://github.com/Breakthrough/PySceneDetect)、[OpenCV](https://github.com/opencv/opencv) 和各模型项目的贡献者。点击 WebUI 侧栏底部的「Open MediaKit」，可查看产品介绍和主要组件的用途、版本和协议。模型权重及训练数据的使用条件见[第三方软件与模型声明](THIRD_PARTY_NOTICES.md)。
 
-## 开发
+## 参与项目
 
-```bash
-uv sync --extra server --extra mcp
-uv run --no-sync ruff check src tests scripts
-uv run --no-sync pytest -q
-node --test browser/tests/*.test.mjs
-```
-
-真实模型检查需显式启用，见 [贡献指南](CONTRIBUTING.md)。当前接口版本为 `0.3.1`。本地执行 `uv build` 后，用 `uv run python scripts/verify_dist.py` 检查 wheel 与 sdist。支持范围及尚未覆盖的平台场景见[自托管与运行配置](docs/deployment.md)。
-
-[参与贡献](CONTRIBUTING.md) · [路线图](ROADMAP.md) · [社区规范](CODE_OF_CONDUCT.md) · [私下报告安全问题](SECURITY.md)
+[开发、测试与发布](docs/CONTRIBUTING.md) · [社区规范](docs/CODE_OF_CONDUCT.md) · [私下报告安全问题](SECURITY.md)

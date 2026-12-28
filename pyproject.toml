@@ -1,6 +1,6 @@
 [project]
 name = "open-mediakit"
-version = "0.3.1"
+version = "0.3.2"
 description = "Local-first image, video and audio processing tools."
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
@@ -50,7 +50,7 @@ packages = ["src/open_mediakit"]
 "skills" = "open_mediakit/skills"
 
 [tool.hatch.build.targets.sdist]
-include = ["src/", "skills/", "browser/", "tests/", "scripts/", "docs/", "deploy/", "licenses/", "models/README.md", "README.md", "README.en.md", "ROADMAP.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "pyproject.toml", "uv.lock", "AGENTS.md", "install.sh", ".gitignore"]
+include = ["src/", "skills/", "browser/", "tests/", "scripts/", "docs/", "deploy/", "licenses/", "models/README.md", "README.md", "README.en.md", "SECURITY.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "pyproject.toml", "uv.lock", "install.sh", ".gitignore"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
