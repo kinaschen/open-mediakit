@@ -63,9 +63,9 @@ Demucs 的 `htdemucs_ft` 包含四个权重，准备面板按文件显示序号�
 
 ## 许可边界
 
-项目自身代码是 MIT。Real-ESRGAN 网络是 BSD-3-Clause；STTN 推理网络保留 Apache-2.0 与 MIT 来源；LaMa 是 Apache-2.0；BiSeNet、YuNet、SenseVoice 和 Demucs 的上游代码许可见各自项目。SenseVoiceSmall 官方模型卡声明权重为 Apache-2.0。完整保留的许可文本见 [`licenses/`](../licenses/) 和 [第三方说明](../THIRD_PARTY_NOTICES.md)。
+项目自身代码是 MIT。Real-ESRGAN 网络是 BSD-3-Clause；STTN 推理网络保留 Apache-2.0 与 MIT 来源；LaMa 是 Apache-2.0；BiSeNet、YuNet、SenseVoice 和 Demucs 的上游代码许可见各自项目。SenseVoiceSmall 官方模型卡声明权重为 Apache-2.0。完整保留的许可文本见 [`licenses/`](../licenses/) 和 [第三方说明](../licenses/THIRD_PARTY_NOTICES.md)。
 
-代码许可、权重发布说明和训练数据条款是不同信息，不会把模型统一标成 MIT。BiSeNet 上游说明其权重基于仅供非商业研究的 CelebAMask-HQ 训练；Demucs 维护者说明预训练权重不受 MIT 代码许可覆盖，仅供科学用途。权重不会随仓库发布，但安装器可按用户操作从上游准备模型。使用这些功能前请先阅读[第三方声明](../THIRD_PARTY_NOTICES.md)和上游条款。
+代码许可、权重发布说明和训练数据条款是不同信息，不会把模型统一标成 MIT。BiSeNet 上游说明其权重基于仅供非商业研究的 CelebAMask-HQ 训练；Demucs 维护者说明预训练权重不受 MIT 代码许可覆盖，仅供科学用途。权重不会随仓库发布，但安装器可按用户操作从上游准备模型。使用这些功能前请先阅读[第三方声明](../licenses/THIRD_PARTY_NOTICES.md)和上游条款。
 
 FFmpeg 的实际许可取决于用户安装的构建。本仓库和发布包排除权重、外部可执行文件、用户素材与运行缓存。
 

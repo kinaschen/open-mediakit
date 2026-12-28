@@ -50,7 +50,7 @@ uv run mediakit-separate-audio --download-model
 uv run mediakit-separate-audio input.mp4 -o separated
 ```
 
-人声分离使用公共 Python 环境里的 Demucs 4.1；默认使用当前解释器，可通过 `OPEN_MEDIAKIT_PYTHON` 统一指定。要换模型目录再用 `OPEN_MEDIAKIT_DEMUCS_REPO` 或 `--repo`。默认只生成 `vocals.wav` 和混合背景音 `clean_bgm.wav`；需要鼓、贝斯和其他伴奏分轨时加 `--include-stems`。输出目录须为空。模型权重的许可限制见[第三方声明](../THIRD_PARTY_NOTICES.md)。
+人声分离使用公共 Python 环境里的 Demucs 4.1；默认使用当前解释器，可通过 `OPEN_MEDIAKIT_PYTHON` 统一指定。要换模型目录再用 `OPEN_MEDIAKIT_DEMUCS_REPO` 或 `--repo`。默认只生成 `vocals.wav` 和混合背景音 `clean_bgm.wav`；需要鼓、贝斯和其他伴奏分轨时加 `--include-stems`。输出目录须为空。模型权重的许可限制见[第三方声明](../licenses/THIRD_PARTY_NOTICES.md)。
 
 ## 浏览器图片模块
 

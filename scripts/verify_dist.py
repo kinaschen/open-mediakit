@@ -47,7 +47,7 @@ PACKAGE_FILES = (
     "redis_queue.py",
     "workspace_locks.py",
     "model_catalog.json",
-    "THIRD_PARTY_NOTICES.md",
+    "licenses/THIRD_PARTY_NOTICES.md",
     "licenses/face_parsing_LICENSE.txt",
     "licenses/lama_LICENSE.txt",
     "licenses/STTN-Apache-2.0.txt",
@@ -60,6 +60,9 @@ PACKAGE_FILES = (
     "skills/open-mediakit/references/remote.md",
 )
 SDIST_FILES = (
+    "docs/CHANGELOG.md",
+    "docs/README.en.md",
+    ".github/SECURITY.md",
     "src/open_mediakit/video_depth.py",
     "src/open_mediakit/video_depth_worker.py",
     "src/open_mediakit/video_depth_setup.py",
@@ -115,7 +118,7 @@ SDIST_FILES = (
     "licenses/STTN-Apache-2.0.txt",
     "licenses/STTN-MIT.txt",
     "licenses/YuNet-MIT.txt",
-    "THIRD_PARTY_NOTICES.md",
+    "licenses/THIRD_PARTY_NOTICES.md",
     "models/README.md",
     "pyproject.toml",
 )

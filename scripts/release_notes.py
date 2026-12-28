@@ -23,4 +23,4 @@ def release_notes(tag, version, changelog):
 
 if __name__ == "__main__":
     project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
-    print(release_notes(sys.argv[1], project["version"], Path("CHANGELOG.md").read_text("utf-8")))
+    print(release_notes(sys.argv[1], project["version"], Path("docs/CHANGELOG.md").read_text("utf-8")))

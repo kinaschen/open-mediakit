@@ -1,3 +1,3 @@
 """Local media processing. Optional model dependencies are loaded on demand."""
 
-__version__ = "0.3.2"
+__version__ = "0.3.3"

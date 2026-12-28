@@ -33,8 +33,8 @@ CLI 和 Python 使用本地文件。WebUI、HTTP 和 MCP 将文件交给所连�
 
 ## 能否商用？
 
-项目 MIT 许可覆盖自有代码。选模型前请逐项查阅[第三方声明与上游链接](../THIRD_PARTY_NOTICES.md)，尤其关注 Demucs 预训练权重、BiSeNet 训练数据和未明确单独授权的权重。
+项目 MIT 许可覆盖自有代码。选模型前请逐项查阅[第三方声明与上游链接](../licenses/THIRD_PARTY_NOTICES.md)，尤其关注 Demucs 预训练权重、BiSeNet 训练数据和未明确单独授权的权重。
 
 ## 如何反馈故障？
 
-先运行 `mediakit doctor`，删除令牌、地址、绝对路径和素材名称后再[提交问题](https://github.com/kinaschen/open-mediakit/issues/new/choose)。安全问题请走[私下报告流程](../SECURITY.md)。
+先运行 `mediakit doctor`，删除令牌、地址、绝对路径和素材名称后再[提交问题](https://github.com/kinaschen/open-mediakit/issues/new/choose)。安全问题请走[私下报告流程](../.github/SECURITY.md)。

@@ -273,6 +273,9 @@ class Installer:
             staging = Path(work) / "app"
             staging.mkdir()
             for name in ("pyproject.toml", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "src", "skills", "licenses"):
+                # Older repair sources keep the notice at the root. New ones copy it with licenses/.
+                if name == "THIRD_PARTY_NOTICES.md" and (source / "licenses" / name).is_file():
+                    continue
                 origin = source / name
                 if origin.is_dir():
                     shutil.copytree(origin, staging / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))

@@ -1,6 +1,6 @@
 # Open MediaKit
 
-简体中文 · [English](README.en.md)
+简体中文 · [English](docs/README.en.md)
 
 [![Checks](https://github.com/kinaschen/open-mediakit/actions/workflows/checks.yml/badge.svg)](https://github.com/kinaschen/open-mediakit/actions/workflows/checks.yml)
 [![Release](https://img.shields.io/github/v/release/kinaschen/open-mediakit)](https://github.com/kinaschen/open-mediakit/releases/latest)
@@ -13,7 +13,7 @@
 
 ![Open MediaKit 工作台的 17 个图片、视频和音频工具](docs/images/catalog.png)
 
-基础处理可在 CPU 上运行，无需云端 API 或模型权重。连接远程服务器时，素材会上传到该服务器。项目代码采用 [MIT](LICENSE)，模型和运行时另有[许可条款](THIRD_PARTY_NOTICES.md)。
+基础处理可在 CPU 上运行，无需云端 API 或模型权重。连接远程服务器时，素材会上传到该服务器。项目代码采用 [MIT](LICENSE)，模型和运行时另有[许可条款](licenses/THIRD_PARTY_NOTICES.md)。
 
 ## 已有工具
 
@@ -91,8 +91,8 @@ uv run --no-sync mediakit serve --mcp
 - [Ubuntu 安装向导](docs/installation.md)（含国内/国际网络、令牌和失败恢复）
 - [工具细节与 Python 媒体接口](docs/tools.md)
 - [模型、来源与许可](docs/models.md)
-- [第三方软件与模型声明](THIRD_PARTY_NOTICES.md)
-- [变更记录](CHANGELOG.md)
+- [第三方软件与模型声明](licenses/THIRD_PARTY_NOTICES.md)
+- [变更记录](docs/CHANGELOG.md)
 
 ## 本地模型
 
@@ -116,8 +116,8 @@ uv run --no-sync mediakit models check
 
 ## 开源致谢
 
-感谢 [FFmpeg](https://ffmpeg.org/)、[PySceneDetect](https://github.com/Breakthrough/PySceneDetect)、[OpenCV](https://github.com/opencv/opencv) 和各模型项目的贡献者。点击 WebUI 侧栏底部的「Open MediaKit」，可查看产品介绍和主要组件的用途、版本和协议。模型权重及训练数据的使用条件见[第三方软件与模型声明](THIRD_PARTY_NOTICES.md)。
+感谢 [FFmpeg](https://ffmpeg.org/)、[PySceneDetect](https://github.com/Breakthrough/PySceneDetect)、[OpenCV](https://github.com/opencv/opencv) 和各模型项目的贡献者。点击 WebUI 侧栏底部的「Open MediaKit」，可查看产品介绍和主要组件的用途、版本和协议。模型权重及训练数据的使用条件见[第三方软件与模型声明](licenses/THIRD_PARTY_NOTICES.md)。
 
 ## 参与项目
 
-[开发、测试与发布](docs/CONTRIBUTING.md) · [社区规范](docs/CODE_OF_CONDUCT.md) · [私下报告安全问题](SECURITY.md)
+[开发、测试与发布](docs/CONTRIBUTING.md) · [社区规范](docs/CODE_OF_CONDUCT.md) · [私下报告安全问题](.github/SECURITY.md)
